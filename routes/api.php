@@ -24,7 +24,11 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('auth/me', [AuthController::class, 'me'])->name('auth.me');
+        Route::match(['put', 'patch'], 'auth/me', [AuthController::class, 'updateProfile'])->name('auth.me.update');
+        Route::match(['put', 'patch'], 'auth/password', [AuthController::class, 'updatePassword'])->name('auth.password.update');
+        Route::delete('auth/me', [AuthController::class, 'destroyAccount'])->name('auth.me.destroy');
         Route::post('auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
+        Route::post('auth/logout-all', [AuthController::class, 'logoutAll'])->name('auth.logout-all');
 
         Route::apiResource('categories', CategoryController::class)->only(['store', 'update', 'destroy']);
         Route::apiResource('brands', BrandController::class)->only(['store', 'update', 'destroy']);

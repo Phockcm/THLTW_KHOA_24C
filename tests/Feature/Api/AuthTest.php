@@ -76,4 +76,68 @@ class AuthTest extends TestCase
 
         $this->assertDatabaseCount('personal_access_tokens', 0);
     }
+
+    public function test_user_can_logout_all_devices(): void
+    {
+        $user = User::factory()->create();
+        $token = $user->createToken('device-1')->plainTextToken;
+        $user->createToken('device-2');
+
+        $this->withToken($token)->postJson(route('api.v1.auth.logout-all'))->assertOk();
+
+        $this->assertDatabaseCount('personal_access_tokens', 0);
+    }
+
+    public function test_user_can_update_own_profile(): void
+    {
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+
+        $this->patchJson(route('api.v1.auth.me.update'), [
+            'name' => 'Ten Moi',
+            'email' => 'new@example.com',
+        ])->assertOk()->assertJsonPath('name', 'Ten Moi')->assertJsonPath('email', 'new@example.com');
+
+        $this->assertDatabaseHas('users', ['id' => $user->id, 'email' => 'new@example.com']);
+    }
+
+    public function test_user_can_change_password(): void
+    {
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+
+        $this->putJson(route('api.v1.auth.password.update'), [
+            'current_password' => 'wrong-pass',
+            'password' => 'newpassword123',
+            'password_confirmation' => 'newpassword123',
+        ])->assertUnprocessable()->assertJsonValidationErrors('current_password');
+
+        $this->putJson(route('api.v1.auth.password.update'), [
+            'current_password' => 'password',
+            'password' => 'newpassword123',
+            'password_confirmation' => 'newpassword123',
+        ])->assertOk();
+
+        $this->postJson(route('api.v1.auth.login'), [
+            'email' => $user->email,
+            'password' => 'newpassword123',
+        ])->assertOk();
+    }
+
+    public function test_user_can_delete_own_account(): void
+    {
+        $user = User::factory()->create();
+        $token = $user->createToken('test')->plainTextToken;
+
+        $this->withToken($token)->deleteJson(route('api.v1.auth.me.destroy'), [
+            'password' => 'wrong',
+        ])->assertUnprocessable()->assertJsonValidationErrors('password');
+
+        $this->withToken($token)->deleteJson(route('api.v1.auth.me.destroy'), [
+            'password' => 'password',
+        ])->assertOk();
+
+        $this->assertDatabaseMissing('users', ['id' => $user->id]);
+        $this->assertDatabaseCount('personal_access_tokens', 0);
+    }
 }

@@ -93,7 +93,11 @@ Ngoài ra `ShopSeeder` tự động tạo sẵn danh mục giày, thương hiệ
 | `POST` | `/api/v1/auth/register` | Đăng ký tài khoản mới, trả về token | Không |
 | `POST` | `/api/v1/auth/login` | Đăng nhập bằng email & mật khẩu, trả về token | Không |
 | `GET` | `/api/v1/auth/me` | Lấy thông tin người dùng hiện tại (kèm hồ sơ `customer`) | `Bearer <token>` |
+| `PUT/PATCH` | `/api/v1/auth/me` | Cập nhật thông tin cá nhân (`name`, `email`, `avatar`) | `Bearer <token>` |
+| `PUT/PATCH` | `/api/v1/auth/password` | Đổi mật khẩu (`current_password`, `password`, `password_confirmation`) | `Bearer <token>` |
+| `DELETE` | `/api/v1/auth/me` | Xóa tài khoản hiện tại và thu hồi toàn bộ token | `Bearer <token>` |
 | `POST` | `/api/v1/auth/logout` | Thu hồi token hiện tại | `Bearer <token>` |
+| `POST` | `/api/v1/auth/logout-all` | Đăng xuất khỏi tất cả thiết bị | `Bearer <token>` |
 
 Ví dụ đăng nhập và lấy thông tin tài khoản bằng `curl`:
 ```bash
