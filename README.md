@@ -1,58 +1,136 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Sneaker Zone — Đồ án Web Shop Giày Thể Thao (Laravel 13)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Website bán giày thể thao xây dựng bằng **Laravel 13**, sử dụng **MySQL**, tích hợp đăng nhập mạng xã hội với **Laravel Socialite** và xác thực API bằng **Laravel Sanctum**.
 
-## About Laravel
+## 1. Yêu cầu môi trường
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- PHP >= 8.3 (khuyến nghị XAMPP PHP 8.5, bật các extension: `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `curl`, `zip`, `intl`)
+- Composer 2.x
+- MySQL 8.x (hoặc MariaDB đi kèm XAMPP)
+- Node.js >= 20 & npm (nếu build giao diện frontend với Vite)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 2. Hướng dẫn cài đặt & khởi động đồ án
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
+### Bước 1: Clone dự án và cài thư viện
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/Phockcm/ThucHanhWeb.git
+cd ThucHanhWeb
+composer install
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### Bước 2: Cấu hình file `.env`
+Sao chép file mẫu và tạo `APP_KEY`:
+```bash
+copy .env.example .env
+php artisan key:generate
+```
 
-## Contributing
+Mở file `.env` và kiểm tra thông tin kết nối MySQL (mặc định khớp với XAMPP):
+```env
+APP_URL=http://127.0.0.1:8000
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=sneaker_shop
+DB_USERNAME=root
+DB_PASSWORD=
+```
 
-## Code of Conduct
+### Bước 3: Bật MySQL và tạo database
+1. Mở **XAMPP Control Panel** và bấm **Start** cho **MySQL** (bật thêm **Apache** nếu dùng phpMyAdmin).
+2. Tạo database tên `sneaker_shop` trong phpMyAdmin (`http://localhost/phpmyadmin`) hoặc chạy lệnh:
+```bash
+mysql -u root -e "CREATE DATABASE IF NOT EXISTS sneaker_shop CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### Bước 4: Chạy migration và tạo dữ liệu mẫu
+```bash
+php artisan migrate:fresh --seed
+```
+> Nếu PHP chưa có trong biến môi trường PATH trên Windows, thay `php` bằng đường dẫn đầy đủ, ví dụ: `E:\xampp\php\php.exe artisan migrate:fresh --seed`.
 
-## Security Vulnerabilities
+### Bước 5: Khởi động server Laravel
+```bash
+php artisan serve
+```
+Truy cập ứng dụng tại: **http://127.0.0.1:8000**
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+*(Tùy chọn — khi phát triển giao diện CSS/JS)* Mở thêm 1 terminal khác:
+```bash
+npm install
+npm run dev
+```
 
-## License
+## 3. Tài khoản mẫu sau khi seed
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+| Vai trò | Email | Mật khẩu |
+|---|---|---|
+| Admin | `admin@sneakerzone.test` | `password` |
+| Khách hàng | `test@example.com` | `password` |
+
+Ngoài ra `ShopSeeder` tự động tạo sẵn danh mục giày, thương hiệu (Nike, Adidas, Puma, New Balance, Converse, Asics, Vans, Biti's), 40 sản phẩm, mã giảm giá (`WELCOME50K`, `SALE10`, `BLACKFRIDAY`), khách hàng, bình luận và đơn hàng mẫu.
+
+## 4. Cấu trúc cơ sở dữ liệu (9 bảng chính)
+
+| Bảng | Khóa ngoại (FK) | Hành vi khi xóa cha | Ghi chú |
+|---|---|---|---|
+| `users` | — | — | Hỗ trợ đăng nhập thường & Socialite (`provider`, `provider_id`, `avatar`, `role`, `is_active`) |
+| `categories` | `parent_id` → `categories.id` | `SET NULL` | Hỗ trợ danh mục cha – con |
+| `brands` | — | — | Thương hiệu giày |
+| `products` | `category_id` → `categories.id`<br>`brand_id` → `brands.id` | `RESTRICT` | Có soft delete, giá gốc, giá khuyến mãi, size, màu, tồn kho |
+| `coupons` | — | — | Mã giảm giá theo `%` hoặc số tiền cố định, giới hạn lượt & thời hạn |
+| `customers` | `user_id` → `users.id` *(unique, nullable)* | `SET NULL` | Quan hệ 1-1 với `users`, hỗ trợ khách mua không cần tài khoản |
+| `comments` | `product_id` → `products.id`<br>`user_id` → `users.id`<br>`parent_id` → `comments.id` | `CASCADE` | Bình luận, đánh giá 1–5 sao và phản hồi bình luận |
+| `orders` | `customer_id` → `customers.id`<br>`coupon_id` → `coupons.id` *(nullable)* | `RESTRICT`<br>`SET NULL` | Lưu snapshot địa chỉ giao hàng, trạng thái thanh toán và đơn hàng |
+| `order_details` | `order_id` → `orders.id`<br>`product_id` → `products.id` | `CASCADE`<br>`RESTRICT` | Lưu snapshot tên sản phẩm, size và đơn giá tại thời điểm mua |
+
+## 5. Xác thực API (Sanctum) & Đăng nhập MXH (Socialite)
+
+### API Sanctum (`/api/v1/auth/...`)
+| Method | Endpoint | Mô tả | Yêu cầu Token |
+|---|---|---|---|
+| `POST` | `/api/v1/auth/register` | Đăng ký tài khoản mới, trả về token | Không |
+| `POST` | `/api/v1/auth/login` | Đăng nhập bằng email & mật khẩu, trả về token | Không |
+| `GET` | `/api/v1/auth/me` | Lấy thông tin người dùng hiện tại (kèm hồ sơ `customer`) | `Bearer <token>` |
+| `POST` | `/api/v1/auth/logout` | Thu hồi token hiện tại | `Bearer <token>` |
+
+Ví dụ đăng nhập và lấy thông tin tài khoản bằng `curl`:
+```bash
+# Đăng nhập lấy token
+curl -X POST http://127.0.0.1:8000/api/v1/auth/login ^
+  -H "Accept: application/json" ^
+  -H "Content-Type: application/json" ^
+  -d "{\"email\":\"admin@sneakerzone.test\",\"password\":\"password\"}"
+
+# Gọi API cần xác thực (thay <TOKEN> bằng token nhận được)
+curl http://127.0.0.1:8000/api/v1/auth/me ^
+  -H "Accept: application/json" ^
+  -H "Authorization: Bearer <TOKEN>"
+```
+
+### Đăng nhập mạng xã hội (Socialite)
+Hỗ trợ 3 nhà cung cấp: `google`, `facebook`, `github`.
+- Chuyển hướng đăng nhập: `GET /auth/{provider}/redirect`
+- Callback: `GET /auth/{provider}/callback`
+
+Điền thông tin OAuth vào file `.env` trước khi sử dụng:
+```env
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+GOOGLE_REDIRECT_URI="${APP_URL}/auth/google/callback"
+
+FACEBOOK_CLIENT_ID=
+FACEBOOK_CLIENT_SECRET=
+FACEBOOK_REDIRECT_URI="${APP_URL}/auth/facebook/callback"
+
+GITHUB_CLIENT_ID=
+GITHUB_CLIENT_SECRET=
+GITHUB_REDIRECT_URI="${APP_URL}/auth/github/callback"
+```
+
+## 6. Chạy kiểm thử (PHPUnit)
+
+```bash
+php artisan test
+```
