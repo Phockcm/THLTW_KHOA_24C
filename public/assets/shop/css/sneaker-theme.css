@@ -1,0 +1,362 @@
+/*
+ * Sneaker Zone — Vietnamese typography & storefront extensions on top of template tokens.
+ */
+:root {
+	--font-sans: 'Be Vietnam Pro', 'Archivo', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+	--font-display: 'Be Vietnam Pro', 'Archivo', system-ui, sans-serif;
+}
+
+body {
+	font-family: var(--font-sans);
+}
+
+.flash-banner {
+	margin-top: 1rem;
+	padding: 0.9rem 1.25rem;
+	border-radius: 6px;
+	font-size: 0.95rem;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+}
+
+.flash-banner--success {
+	background: #e7f5ee;
+	border: 1px solid #1c4032;
+	color: #153126;
+}
+
+.flash-banner--error {
+	background: #fdecec;
+	border: 1px solid #b42318;
+	color: #7a271a;
+}
+
+.sneaker-visual {
+	position: relative;
+	width: 100%;
+	aspect-ratio: 4 / 5;
+	border-radius: 4px;
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	padding: 1.25rem;
+	background: linear-gradient(145deg, #f3f1eb 0%, #e4e0d5 100%);
+	color: #162921;
+}
+
+.sneaker-visual--dark {
+	background: linear-gradient(145deg, #1c4032 0%, #0f241c 100%);
+	color: #f5f2eb;
+}
+
+.sneaker-visual__sku {
+	font-family: var(--font-mono, monospace);
+	font-size: 0.72rem;
+	letter-spacing: 0.08em;
+	opacity: 0.7;
+	text-transform: uppercase;
+}
+
+.sneaker-visual__art {
+	margin: auto;
+	width: 78%;
+	max-width: 220px;
+	opacity: 0.9;
+}
+
+.sneaker-visual__foot {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	font-size: 0.78rem;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.sz-grid {
+	display: grid;
+	gap: 1.75rem;
+}
+
+.sz-grid--4 {
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.sz-grid--3 {
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.sz-grid--2 {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 1024px) {
+	.sz-grid--4 {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.sz-grid--3 {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 640px) {
+	.sz-grid--4,
+	.sz-grid--3,
+	.sz-grid--2 {
+		grid-template-columns: 1fr;
+	}
+}
+
+.sz-hero {
+	background: radial-gradient(circle at 80% 25%, #275845 0%, #153126 55%, #0d1f18 100%);
+	color: #f6f3ec;
+	padding: 8.5rem 0 5rem;
+}
+
+.sz-hero__grid {
+	display: grid;
+	grid-template-columns: 1.15fr 0.85fr;
+	gap: 3rem;
+	align-items: center;
+}
+
+@media (max-width: 900px) {
+	.sz-hero__grid {
+		grid-template-columns: 1fr;
+	}
+}
+
+.sz-hero__title {
+	font-size: clamp(2.25rem, 4.5vw, 3.8rem);
+	line-height: 1.08;
+	letter-spacing: -0.02em;
+	margin: 1rem 0 1.25rem;
+}
+
+.sz-hero__lead {
+	font-size: 1.08rem;
+	line-height: 1.65;
+	color: rgba(246, 243, 236, 0.82);
+	max-width: 54ch;
+	margin-bottom: 2rem;
+}
+
+.sz-hero__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.9rem;
+}
+
+.sz-hero__card {
+	background: rgba(255, 255, 255, 0.06);
+	border: 1px solid rgba(255, 255, 255, 0.14);
+	border-radius: 10px;
+	padding: 1.5rem;
+}
+
+.sz-shop-layout {
+	display: grid;
+	grid-template-columns: 260px minmax(0, 1fr);
+	gap: 2.5rem;
+	padding: 2.5rem 0 4rem;
+}
+
+@media (max-width: 900px) {
+	.sz-shop-layout {
+		grid-template-columns: 1fr;
+	}
+}
+
+.sz-filter-card {
+	border: 1px solid rgba(22, 41, 33, 0.12);
+	border-radius: 8px;
+	padding: 1.25rem;
+	background: #fff;
+}
+
+.sz-filter-list {
+	list-style: none;
+	padding: 0;
+	margin: 0.75rem 0 1.5rem;
+	display: flex;
+	flex-direction: column;
+	gap: 0.45rem;
+}
+
+.sz-filter-link {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 0.35rem 0.5rem;
+	border-radius: 4px;
+	text-decoration: none;
+	color: inherit;
+	font-size: 0.92rem;
+}
+
+.sz-filter-link:hover,
+.sz-filter-link--active {
+	background: #1c4032;
+	color: #fff;
+}
+
+.sz-card {
+	border: 1px solid rgba(22, 41, 33, 0.1);
+	border-radius: 8px;
+	background: #fff;
+	padding: 1rem;
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+	transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sz-card:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 10px 28px rgba(22, 41, 33, 0.08);
+}
+
+.sz-price-row {
+	display: flex;
+	align-items: baseline;
+	gap: 0.6rem;
+	flex-wrap: wrap;
+}
+
+.sz-price {
+	font-weight: 700;
+	font-size: 1.05rem;
+	color: #1c4032;
+}
+
+.sz-price--old {
+	text-decoration: line-through;
+	color: #7b8580;
+	font-size: 0.88rem;
+}
+
+.sz-size-group {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin: 0.75rem 0 1.25rem;
+}
+
+.sz-size-option input {
+	position: absolute;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.sz-size-option span {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 44px;
+	height: 40px;
+	padding: 0 0.75rem;
+	border: 1px solid rgba(22, 41, 33, 0.22);
+	border-radius: 6px;
+	cursor: pointer;
+	font-weight: 600;
+	font-size: 0.9rem;
+}
+
+.sz-size-option input:checked + span {
+	background: #1c4032;
+	border-color: #1c4032;
+	color: #fff;
+}
+
+.sz-panel {
+	background: #fff;
+	border: 1px solid rgba(22, 41, 33, 0.12);
+	border-radius: 10px;
+	padding: 1.75rem;
+}
+
+.sz-auth-wrap {
+	max-width: 480px;
+	margin: 3.5rem auto 5rem;
+}
+
+.sz-form-group {
+	margin-bottom: 1.1rem;
+}
+
+.sz-form-group label {
+	display: block;
+	font-weight: 600;
+	font-size: 0.88rem;
+	margin-bottom: 0.4rem;
+}
+
+.sz-input,
+.sz-select,
+.sz-textarea {
+	width: 100%;
+	padding: 0.7rem 0.9rem;
+	border: 1px solid rgba(22, 41, 33, 0.22);
+	border-radius: 6px;
+	font-family: inherit;
+	font-size: 0.95rem;
+	background: #fff;
+}
+
+.sz-error {
+	color: #b42318;
+	font-size: 0.84rem;
+	margin-top: 0.3rem;
+}
+
+.sz-table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.sz-table th,
+.sz-table td {
+	padding: 0.9rem 0.75rem;
+	border-bottom: 1px solid rgba(22, 41, 33, 0.1);
+	text-align: left;
+	vertical-align: middle;
+}
+
+.sz-badge-count {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 20px;
+	height: 20px;
+	padding: 0 6px;
+	border-radius: 999px;
+	background: #1c4032;
+	color: #fff;
+	font-size: 0.72rem;
+	font-weight: 700;
+	margin-left: 0.3rem;
+}
+
+.site-header--over-media .sz-badge-count {
+	background: #f5f2eb;
+	color: #1c4032;
+}
+
+.sz-social-grid {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 0.65rem;
+	margin-top: 0.75rem;
+}
+
+.sz-pagination {
+	margin-top: 2rem;
+	display: flex;
+	justify-content: center;
+	gap: 0.5rem;
+	flex-wrap: wrap;
+}
