@@ -109,6 +109,21 @@ curl http://127.0.0.1:8000/api/v1/auth/me ^
   -H "Authorization: Bearer <TOKEN>"
 ```
 
+### API CRUD cho 9 bảng (`/api/v1/...`)
+Mỗi tài nguyên hỗ trợ đầy đủ 5 hành động chuẩn REST (`GET` danh sách, `POST` tạo mới, `GET /{id}` chi tiết, `PUT/PATCH /{id}` cập nhật, `DELETE /{id}` xóa):
+
+| Tài nguyên | Đường dẫn | Quyền truy cập |
+|---|---|---|
+| Danh mục | `/api/v1/categories` | Xem công khai; thêm/sửa/xóa cần Token |
+| Thương hiệu | `/api/v1/brands` | Xem công khai; thêm/sửa/xóa cần Token |
+| Sản phẩm | `/api/v1/products` | Xem công khai; thêm/sửa/xóa cần Token |
+| Bình luận | `/api/v1/comments` | Xem công khai; thêm/sửa/xóa cần Token |
+| Mã giảm giá | `/api/v1/coupons` | Cần `Bearer <token>` |
+| Khách hàng | `/api/v1/customers` | Cần `Bearer <token>` |
+| Đơn hàng | `/api/v1/orders` | Cần `Bearer <token>` |
+| Chi tiết đơn hàng | `/api/v1/order-details` | Cần `Bearer <token>` |
+| Người dùng | `/api/v1/users` | Cần `Bearer <token>` |
+
 ### Đăng nhập mạng xã hội (Socialite)
 Hỗ trợ 3 nhà cung cấp: `google`, `facebook`, `github`.
 - Chuyển hướng đăng nhập: `GET /auth/{provider}/redirect`
