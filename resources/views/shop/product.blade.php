@@ -2,57 +2,77 @@
 
 @section('title', $product->name.' — Sneaker Zone')
 
+@push('styles')
+	<link rel="stylesheet" href="{{ asset('assets/shop/css/pages/product.css') }}" />
+@endpush
+
 @section('content')
-	<div class="shell" style="padding:2rem 0 4.5rem;">
-		<nav aria-label="Breadcrumb" style="margin-bottom:1.75rem; font-size:0.9rem; color:#5a6560;">
-			<a href="{{ route('home') }}" class="link-rule">Trang chủ</a> /
-			<a href="{{ route('shop.index') }}" class="link-rule">Sản phẩm</a> /
-			@if($product->category)
-				<a href="{{ route('shop.index', ['category' => $product->category->slug]) }}" class="link-rule">{{ $product->category->name }}</a> /
-			@endif
-			<span>{{ $product->name }}</span>
+	<div class="shell product-page">
+		<nav class="breadcrumb data" aria-label="Breadcrumb">
+			<ol class="breadcrumb__list">
+				<li><a href="{{ route('home') }}" class="link-rule">Trang chủ</a></li>
+				<li aria-hidden="true">/</li>
+				<li><a href="{{ route('shop.index') }}" class="link-rule">Cửa hàng</a></li>
+				@if($product->category)
+					<li aria-hidden="true">/</li>
+					<li><a href="{{ route('shop.index', ['category' => $product->category->slug]) }}" class="link-rule">{{ $product->category->name }}</a></li>
+				@endif
+				<li aria-hidden="true">/</li>
+				<li><span class="breadcrumb__current" aria-current="page">{{ $product->name }}</span></li>
+			</ol>
 		</nav>
 
-		<div class="sz-grid sz-grid--2" style="gap:3rem; align-items:start;">
-			<div class="sneaker-visual" style="aspect-ratio:1 / 1; padding:2rem;">
-				<div style="display:flex; justify-content:space-between; align-items:center;">
-					<span class="sneaker-visual__sku">SKU: {{ $product->sku }}</span>
-					@if($product->stock > 0)
-						<span class="badge">Còn {{ $product->stock }} đôi</span>
-					@else
-						<span class="badge badge--accent">Hết hàng</span>
-					@endif
-				</div>
-				<svg class="sneaker-visual__art" style="max-width:300px;" viewBox="0 0 180 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-					<path d="M18 66C18 52 29 44 42 40L64 20C68 17 74 18 77 23C84 35 98 42 114 43L150 48C160 50 166 57 166 66V72C166 76 163 79 159 79H24C20 79 18 76 18 72V66Z" fill="#1c4032" fill-opacity="0.16" stroke="#1c4032" stroke-width="2.5" stroke-linejoin="round"/>
-					<path d="M22 72H162" stroke="#1c4032" stroke-width="2" stroke-linecap="round"/>
-				</svg>
-				<div class="sneaker-visual__foot">
-					<span>{{ $product->brand?->name }}</span>
-					<span>{{ $product->gender ? ucfirst($product->gender) : 'Unisex' }} • {{ $product->color ?? 'Tiêu chuẩn' }}</span>
+		<div class="product-page__grid">
+			<div class="product-gallery" data-gallery>
+				<div class="plate plate--lit" style="--plate-ratio: 1 / 1">
+					<img
+						src="{{ $product->imageUrl() }}"
+						alt="{{ $product->name }}"
+						width="1100"
+						height="1100"
+						fetchpriority="high"
+						data-gallery-main
+					/>
 				</div>
 			</div>
 
-			<div>
-				<span class="label">{{ $product->brand?->name }} • {{ $product->category?->name }}</span>
-				<h1 style="margin:0.4rem 0 1rem;">{{ $product->name }}</h1>
-
-				<div class="sz-price-row" style="margin-bottom:1.25rem;">
-					<span class="sz-price" style="font-size:1.75rem;">{{ number_format($product->finalPrice(), 0, ',', '.') }}đ</span>
+			<div class="product-buy">
+				<div class="product-buy__tags">
+					<span class="index-no">{{ str_pad((string) $product->id, 3, '0', STR_PAD_LEFT) }}</span>
+					<span class="flag flag--outline">{{ $product->brand?->name ?? 'Chính hãng' }}</span>
 					@if($product->sale_price)
-						<span class="sz-price--old" style="font-size:1.1rem;">{{ number_format((float) $product->price, 0, ',', '.') }}đ</span>
+						<span class="flag">Đang giảm giá</span>
 					@endif
 				</div>
 
+				<h1 class="text-d3 product-buy__name">{{ $product->name }}</h1>
+				<p class="data product-buy__ingredient">
+					{{ $product->category?->name }} · SKU {{ $product->sku }}
+				</p>
+
 				@if($product->short_description)
-					<p style="color:#434e49; line-height:1.65; margin-bottom:1.5rem;">{{ $product->short_description }}</p>
+					<p class="product-buy__description">{{ $product->short_description }}</p>
 				@endif
 
-				<form action="{{ route('cart.add') }}" method="POST" class="sz-panel" style="margin-bottom:1.75rem;">
+				<div class="product-buy__price-row">
+					<span class="product-buy__price">{{ number_format($product->finalPrice(), 0, ',', '.') }}đ</span>
+					@if($product->sale_price)
+						<span class="data" style="text-decoration:line-through; opacity:0.6;">{{ number_format((float) $product->price, 0, ',', '.') }}đ</span>
+					@endif
+					<span class="data product-buy__stock">
+						{{ $product->stock > 0 ? "Còn {$product->stock} đôi" : 'Tạm hết hàng' }}
+					</span>
+				</div>
+
+				<p class="data product-buy__specification">
+					Màu: {{ $product->color ?? 'Tiêu chuẩn' }} · Giới tính: {{ $product->gender ? ucfirst($product->gender) : 'Unisex' }}
+				</p>
+
+				<form action="{{ route('cart.add') }}" method="POST">
 					@csrf
 					<input type="hidden" name="product_id" value="{{ $product->id }}" />
 
-					<label class="label" style="display:block;">Chọn size giày</label>
+					<p class="label" style="margin-bottom:0.4rem;">Chọn size giày</p>
 					<div class="sz-size-group">
 						@foreach($sizes as $index => $size)
 							<label class="sz-size-option">
@@ -62,29 +82,42 @@
 						@endforeach
 					</div>
 
-					<div style="display:flex; gap:1rem; align-items:center; flex-wrap:wrap;">
-						<div style="width:110px;">
-							<label for="qty" class="label" style="display:block; margin-bottom:0.3rem;">Số lượng</label>
-							<input id="qty" type="number" name="quantity" value="1" min="1" max="20" class="sz-input" />
+					<div class="product-buy__actions">
+						<div class="quantity">
+							<input type="number" name="quantity" value="1" min="1" max="20" class="sz-input" style="width:82px; text-align:center;" aria-label="Số lượng" />
 						</div>
-						<button type="submit" class="btn btn--primary" style="flex:1; justify-content:center; margin-top:1.3rem;">
-							Thêm vào giỏ hàng
+
+						<button type="submit" class="button button--primary button--lg product-buy__add">
+							<span class="button__label">Thêm vào giỏ hàng</span>
 						</button>
 					</div>
 				</form>
 
+				<aside class="notice product-buy__note" aria-label="Cam kết từ Sneaker Zone">
+					<p class="label label--mark label--signal">Cam kết Sneaker Zone</p>
+					<p class="notice__body notice__body--lead">
+						100% chính hãng, đầy đủ hộp &amp; tem. Miễn phí vận chuyển cho đơn từ 1.500.000đ và hỗ trợ đổi size trong 7 ngày.
+					</p>
+				</aside>
+
 				@if($product->description)
-					<div>
-						<h2 style="font-size:1.1rem; margin-bottom:0.65rem;">Mô tả chi tiết</h2>
-						<div style="color:#434e49; line-height:1.75; white-space:pre-line;">{{ $product->description }}</div>
+					<div class="product-buy__detail">
+						<details class="accordion" open>
+							<summary class="accordion__summary">
+								<span class="accordion__title">Mô tả chi tiết</span>
+							</summary>
+							<div class="accordion__body" style="white-space:pre-line;">{{ $product->description }}</div>
+						</details>
 					</div>
 				@endif
 			</div>
 		</div>
 
-		<!-- Reviews & Comments -->
-		<section style="margin-top:4rem; padding-top:3rem; border-top:1px solid rgba(22,41,33,0.12);">
-			<h2 style="margin-bottom:1.5rem;">Đánh giá &amp; Bình luận ({{ $comments->count() }})</h2>
+		<section class="section" style="border-top:1px solid var(--color-rule);">
+			<div class="section-heading">
+				<p class="label label--mark">Đánh giá khách hàng</p>
+				<h2 class="text-d3 section-heading__title">Bình luận &amp; Đánh giá ({{ $comments->count() }})</h2>
+			</div>
 
 			<div class="sz-grid sz-grid--2" style="align-items:start;">
 				<div style="display:flex; flex-direction:column; gap:1rem;">
@@ -96,11 +129,11 @@
 									@if($comment->rating) {{ str_repeat('★', $comment->rating) }}{{ str_repeat('☆', 5 - $comment->rating) }} @endif
 								</span>
 							</div>
-							<p style="margin:0 0 0.5rem; color:#333d38; line-height:1.6;">{{ $comment->content }}</p>
-							<small style="color:#7b8580;">{{ $comment->created_at?->format('d/m/Y H:i') }}</small>
+							<p style="margin:0 0 0.5rem; line-height:1.6;">{{ $comment->content }}</p>
+							<small class="data" style="opacity:0.65;">{{ $comment->created_at?->format('d/m/Y H:i') }}</small>
 						</div>
 					@empty
-						<p style="color:#5a6560;">Chưa có đánh giá nào cho sản phẩm này. Hãy là người đầu tiên đánh giá!</p>
+						<p class="data">Chưa có đánh giá nào cho sản phẩm này. Hãy là người đầu tiên chia sẻ cảm nhận!</p>
 					@endforelse
 				</div>
 
@@ -124,19 +157,24 @@
 								<textarea id="comment-content" name="content" rows="4" class="sz-textarea" required placeholder="Chia sẻ cảm nhận về form giày, chất liệu...">{{ old('content') }}</textarea>
 								@error('content') <p class="sz-error">{{ $message }}</p> @enderror
 							</div>
-							<button type="submit" class="btn btn--primary">Gửi đánh giá</button>
+							<button type="submit" class="button button--primary button--md">
+								<span class="button__label">Gửi đánh giá</span>
+							</button>
 						</form>
 					@else
-						<p style="color:#5a6560;">Vui lòng <a href="{{ route('login') }}" class="link-rule">đăng nhập</a> để gửi đánh giá cho sản phẩm này.</p>
+						<p>Vui lòng <a href="{{ route('login') }}" class="link-rule">đăng nhập</a> để gửi đánh giá cho sản phẩm này.</p>
 					@endauth
 				</div>
 			</div>
 		</section>
 
 		@if($relatedProducts->isNotEmpty())
-			<section style="margin-top:4rem;">
-				<h2 style="margin-bottom:1.5rem;">Sản phẩm tương tự</h2>
-				<div class="sz-grid sz-grid--4">
+			<section class="section" style="border-top:1px solid var(--color-rule);">
+				<div class="section-heading">
+					<p class="label label--mark">Gợi ý thêm</p>
+					<h2 class="text-d3 section-heading__title">Sản phẩm tương tự</h2>
+				</div>
+				<div class="product-grid product-grid--four">
 					@foreach($relatedProducts as $related)
 						@include('shop.partials.product-card', ['product' => $related])
 					@endforeach

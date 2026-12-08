@@ -68,4 +68,20 @@ class Product extends Model
     {
         return (float) ($this->sale_price ?? $this->price);
     }
+
+    /**
+     * Đường dẫn ảnh đại diện sản phẩm (fallback về bộ ảnh studio sneaker).
+     */
+    public function imageUrl(): string
+    {
+        if (! empty($this->thumbnail)) {
+            return str_starts_with($this->thumbnail, 'http')
+                ? $this->thumbnail
+                : asset($this->thumbnail);
+        }
+
+        $slot = (($this->id ?? 1) % 2) + 1;
+
+        return asset("assets/shop/images/sneaker-{$slot}.jpg");
+    }
 }
