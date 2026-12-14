@@ -47,15 +47,25 @@ class CommentController extends Controller
         return new CommentResource($comment->load(['user', 'product', 'replies.user']));
     }
 
-    public function update(UpdateCommentRequest $request, Comment $comment): CommentResource
+    public function update(UpdateCommentRequest $request, Comment $comment): CommentResource|JsonResponse
     {
+        $user = $request->user();
+        if ($user->id !== $comment->user_id && ! $user->isStaffOrAdmin()) {
+            return response()->json(['message' => 'Bạn chỉ có thể sửa bình luận của chính mình.'], 403);
+        }
+
         $comment->update($request->validated());
 
         return new CommentResource($comment->fresh()->load('user'));
     }
 
-    public function destroy(Comment $comment): JsonResponse
+    public function destroy(Request $request, Comment $comment): JsonResponse
     {
+        $user = $request->user();
+        if ($user->id !== $comment->user_id && ! $user->isStaffOrAdmin()) {
+            return response()->json(['message' => 'Bạn chỉ có thể xóa bình luận của chính mình.'], 403);
+        }
+
         $comment->delete();
 
         return response()->json(['message' => 'Đã xóa bình luận.']);

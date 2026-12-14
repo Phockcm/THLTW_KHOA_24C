@@ -75,9 +75,15 @@ class Product extends Model
     public function imageUrl(): string
     {
         if (! empty($this->thumbnail)) {
-            return str_starts_with($this->thumbnail, 'http')
-                ? $this->thumbnail
-                : asset($this->thumbnail);
+            if (str_starts_with($this->thumbnail, 'http')) {
+                return $this->thumbnail;
+            }
+
+            if (str_starts_with($this->thumbnail, 'storage/') || str_starts_with($this->thumbnail, 'assets/')) {
+                return asset($this->thumbnail);
+            }
+
+            return asset('storage/'.ltrim($this->thumbnail, '/'));
         }
 
         $slot = (($this->id ?? 1) % 2) + 1;

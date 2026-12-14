@@ -44,6 +44,11 @@
 							<li>
 								<a href="{{ route('contact') }}" class="nav-link" @if(request()->routeIs('contact')) aria-current="page" @endif data-nav-plain>Liên hệ</a>
 							</li>
+							@if(auth()->user()?->isStaffOrAdmin())
+								<li>
+									<a href="{{ route('admin.dashboard') }}" class="nav-link" @if(request()->routeIs('admin.*')) aria-current="page" @endif data-nav-plain>Quản trị</a>
+								</li>
+							@endif
 						</ul>
 
 						<div class="header-tools">

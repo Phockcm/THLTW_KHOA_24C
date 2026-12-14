@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class CheckoutController extends Controller
@@ -55,21 +56,68 @@ class CheckoutController extends Controller
             'payment_method' => ['required', Rule::in(['cod', 'bank_transfer', 'vnpay', 'momo'])],
         ]);
 
-        $coupon = null;
-        if (! empty($validated['coupon_code'])) {
-            $coupon = Coupon::query()->where('code', strtoupper(trim($validated['coupon_code'])))->first();
-            $cartSubtotal = collect($cart)->sum(fn (array $item) => $item['price'] * $item['quantity']);
+        $order = DB::transaction(function () use ($request, $validated, $cart): Order {
+            $productIds = collect($cart)->pluck('product_id')->unique()->all();
+            $products = Product::query()
+                ->whereIn('id', $productIds)
+                ->lockForUpdate()
+                ->get()
+                ->keyBy('id');
 
-            if ($coupon === null || ! $coupon->isUsable((float) $cartSubtotal)) {
-                return back()->withInput()->withErrors([
-                    'coupon_code' => 'Mã giảm giá không tồn tại, đã hết hạn hoặc chưa đủ giá trị đơn hàng tối thiểu.',
-                ]);
+            $requestedTotals = [];
+            foreach ($cart as $item) {
+                $pid = (int) $item['product_id'];
+                $requestedTotals[$pid] = ($requestedTotals[$pid] ?? 0) + (int) $item['quantity'];
             }
-        }
 
-        $order = DB::transaction(function () use ($request, $validated, $cart, $coupon): Order {
+            foreach ($requestedTotals as $pid => $totalQty) {
+                /** @var Product|null $product */
+                $product = $products->get($pid);
+                if ($product === null || $product->stock < $totalQty) {
+                    $available = $product?->stock ?? 0;
+                    $name = $product?->name ?? '#'.$pid;
+                    throw ValidationException::withMessages([
+                        'shipping_name' => ["Sản phẩm \"{$name}\" chỉ còn {$available} đôi trong kho."],
+                    ]);
+                }
+            }
+
+            $subtotal = 0.0;
+            $details = [];
+
+            foreach ($cart as $item) {
+                /** @var Product $product */
+                $product = $products->get($item['product_id']);
+                $price = $product->finalPrice();
+                $qty = (int) $item['quantity'];
+                $lineTotal = $price * $qty;
+                $subtotal += $lineTotal;
+
+                $details[] = [
+                    'product_id' => $product->id,
+                    'product_name' => $product->name,
+                    'size' => $item['size'] ?? null,
+                    'price' => $price,
+                    'quantity' => $qty,
+                    'total' => $lineTotal,
+                ];
+            }
+
+            $coupon = null;
+            if (! empty($validated['coupon_code'])) {
+                $coupon = Coupon::query()
+                    ->lockForUpdate()
+                    ->where('code', strtoupper(trim($validated['coupon_code'])))
+                    ->first();
+
+                if ($coupon === null || ! $coupon->isUsable($subtotal)) {
+                    throw ValidationException::withMessages([
+                        'coupon_code' => ['Mã giảm giá không tồn tại, đã hết hạn hoặc chưa đủ giá trị đơn hàng tối thiểu.'],
+                    ]);
+                }
+            }
+
             $user = $request->user();
-
             if ($user !== null) {
                 $customer = Customer::updateOrCreate(
                     ['user_id' => $user->id],
@@ -92,32 +140,10 @@ class CheckoutController extends Controller
                 ]);
             }
 
-            $productIds = collect($cart)->pluck('product_id')->unique()->all();
-            $products = Product::query()->whereIn('id', $productIds)->get()->keyBy('id');
-
-            $subtotal = 0.0;
-            $details = [];
-
-            foreach ($cart as $item) {
-                /** @var Product|null $product */
-                $product = $products->get($item['product_id']);
-                if ($product === null) {
-                    continue;
-                }
-
-                $price = $product->finalPrice();
-                $qty = (int) $item['quantity'];
-                $lineTotal = $price * $qty;
-                $subtotal += $lineTotal;
-
-                $details[] = [
-                    'product_id' => $product->id,
-                    'product_name' => $product->name,
-                    'size' => $item['size'] ?? null,
-                    'price' => $price,
-                    'quantity' => $qty,
-                    'total' => $lineTotal,
-                ];
+            foreach ($requestedTotals as $pid => $totalQty) {
+                /** @var Product $product */
+                $product = $products->get($pid);
+                $product->decrement('stock', $totalQty);
             }
 
             $discount = 0.0;

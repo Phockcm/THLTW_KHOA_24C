@@ -1,6 +1,10 @@
 <?php
 
 use App\Http\Controllers\Auth\SocialiteController;
+use App\Http\Controllers\Web\Admin\CatalogController as AdminCatalogController;
+use App\Http\Controllers\Web\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Web\Admin\OrderController as AdminOrderController;
+use App\Http\Controllers\Web\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Web\AuthController as WebAuthController;
 use App\Http\Controllers\Web\CartController;
 use App\Http\Controllers\Web\CheckoutController;
@@ -51,3 +55,21 @@ Route::middleware('auth')->group(function () {
     Route::get('/account', [WebAuthController::class, 'account'])->name('account.index');
     Route::patch('/account/profile', [WebAuthController::class, 'updateProfile'])->name('account.profile.update');
 });
+
+Route::middleware(['auth', 'role:admin,staff'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+        Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+        Route::resource('products', AdminProductController::class)->except(['show']);
+        Route::get('orders', [AdminOrderController::class, 'index'])->name('orders.index');
+        Route::patch('orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.status');
+
+        Route::get('catalog', [AdminCatalogController::class, 'index'])->name('catalog.index');
+        Route::post('catalog/categories', [AdminCatalogController::class, 'storeCategory'])->name('catalog.categories.store');
+        Route::delete('catalog/categories/{category}', [AdminCatalogController::class, 'destroyCategory'])->name('catalog.categories.destroy');
+        Route::post('catalog/brands', [AdminCatalogController::class, 'storeBrand'])->name('catalog.brands.store');
+        Route::delete('catalog/brands/{brand}', [AdminCatalogController::class, 'destroyBrand'])->name('catalog.brands.destroy');
+        Route::post('catalog/coupons', [AdminCatalogController::class, 'storeCoupon'])->name('catalog.coupons.store');
+        Route::delete('catalog/coupons/{coupon}', [AdminCatalogController::class, 'destroyCoupon'])->name('catalog.coupons.destroy');
+    });

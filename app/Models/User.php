@@ -64,4 +64,9 @@ class User extends Authenticatable
     {
         return $this->role === 'admin';
     }
+
+    public function isStaffOrAdmin(): bool
+    {
+        return in_array($this->role, ['admin', 'staff'], true);
+    }
 }

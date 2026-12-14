@@ -126,7 +126,14 @@ Mỗi tài nguyên hỗ trợ đầy đủ 5 hành động chuẩn REST (`GET` d
 | Khách hàng | `/api/v1/customers` | Cần `Bearer <token>` |
 | Đơn hàng | `/api/v1/orders` | Cần `Bearer <token>` |
 | Chi tiết đơn hàng | `/api/v1/order-details` | Cần `Bearer <token>` |
-| Người dùng | `/api/v1/users` | Cần `Bearer <token>` |
+| Người dùng | `/api/v1/users` | Chỉ `admin` (`Bearer <token>`) |
+
+Ngoài `/{id}`, API còn hỗ trợ tra cứu nhanh:
+- `GET /api/v1/categories/slug/{slug}`, `GET /api/v1/brands/slug/{slug}`, `GET /api/v1/products/slug/{slug}`
+- `GET /api/v1/coupons/code/{code}`, `GET /api/v1/orders/code/{code}`, `GET /api/v1/my-orders`
+
+### Trang quản trị Web (`/admin`)
+Đăng nhập bằng tài khoản `admin@sneakerzone.test` / `password` rồi truy cập **http://127.0.0.1:8000/admin** để xem thống kê, quản lý sản phẩm (có upload ảnh), duyệt/hủy đơn hàng (tự hoàn tồn kho & mã giảm giá), quản lý danh mục, thương hiệu và coupon.
 
 ### Đăng nhập mạng xã hội (Socialite)
 Hỗ trợ 3 nhà cung cấp: `google`, `facebook`, `github`.

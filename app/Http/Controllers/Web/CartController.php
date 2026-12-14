@@ -35,6 +35,13 @@ class CartController extends Controller
         $key = $product->id.'_'.$size;
 
         $cart = $request->session()->get('cart', []);
+        $existingQtyForProduct = collect($cart)
+            ->where('product_id', $product->id)
+            ->sum('quantity');
+
+        if ($product->stock < ($existingQtyForProduct + $quantity)) {
+            return back()->with('error', "Sản phẩm \"{$product->name}\" chỉ còn {$product->stock} đôi trong kho.");
+        }
 
         if (isset($cart[$key])) {
             $cart[$key]['quantity'] += $quantity;
@@ -65,6 +72,16 @@ class CartController extends Controller
         $cart = $request->session()->get('cart', []);
 
         if (isset($cart[$key])) {
+            $product = Product::query()->find($cart[$key]['product_id']);
+            $otherSizesQty = collect($cart)
+                ->reject(fn (array $item, string $k) => $k === $key)
+                ->where('product_id', $cart[$key]['product_id'])
+                ->sum('quantity');
+
+            if ($product !== null && $product->stock < ($otherSizesQty + (int) $validated['quantity'])) {
+                return back()->with('error', "Sản phẩm \"{$product->name}\" chỉ còn {$product->stock} đôi trong kho.");
+            }
+
             $cart[$key]['quantity'] = (int) $validated['quantity'];
             $request->session()->put('cart', $cart);
         }

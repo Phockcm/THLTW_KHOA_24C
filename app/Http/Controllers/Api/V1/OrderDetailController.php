@@ -13,6 +13,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class OrderDetailController extends Controller
 {
@@ -35,9 +36,19 @@ class OrderDetailController extends Controller
 
         $detail = DB::transaction(function () use ($validated): OrderDetail {
             $order = Order::query()->findOrFail($validated['order_id']);
-            $product = Product::query()->findOrFail($validated['product_id']);
-            $price = $product->finalPrice();
+            $product = Product::query()->lockForUpdate()->findOrFail($validated['product_id']);
             $quantity = (int) $validated['quantity'];
+
+            if ($order->status !== 'cancelled') {
+                if ($product->stock < $quantity) {
+                    throw ValidationException::withMessages([
+                        'quantity' => ["Sản phẩm \"{$product->name}\" chỉ còn {$product->stock} đôi trong kho."],
+                    ]);
+                }
+                $product->decrement('stock', $quantity);
+            }
+
+            $price = $product->finalPrice();
 
             $detail = $order->details()->create([
                 'product_id' => $product->id,
@@ -68,17 +79,35 @@ class OrderDetailController extends Controller
         $validated = $request->validated();
 
         DB::transaction(function () use ($orderDetail, $validated): void {
+            $order = $orderDetail->order;
             $price = array_key_exists('price', $validated) ? (float) $validated['price'] : (float) $orderDetail->price;
-            $quantity = array_key_exists('quantity', $validated) ? (int) $validated['quantity'] : (int) $orderDetail->quantity;
+            $newQuantity = array_key_exists('quantity', $validated) ? (int) $validated['quantity'] : (int) $orderDetail->quantity;
+            $diff = $newQuantity - (int) $orderDetail->quantity;
+
+            if ($diff !== 0 && $order->status !== 'cancelled') {
+                $product = Product::withTrashed()->lockForUpdate()->find($orderDetail->product_id);
+                if ($product !== null) {
+                    if ($diff > 0) {
+                        if ($product->stock < $diff) {
+                            throw ValidationException::withMessages([
+                                'quantity' => ["Sản phẩm \"{$product->name}\" chỉ còn {$product->stock} đôi trong kho."],
+                            ]);
+                        }
+                        $product->decrement('stock', $diff);
+                    } else {
+                        $product->increment('stock', abs($diff));
+                    }
+                }
+            }
 
             $orderDetail->update([
                 ...$validated,
                 'price' => $price,
-                'quantity' => $quantity,
-                'total' => $price * $quantity,
+                'quantity' => $newQuantity,
+                'total' => $price * $newQuantity,
             ]);
 
-            $this->recalculateOrderTotals($orderDetail->order);
+            $this->recalculateOrderTotals($order);
         });
 
         return new OrderDetailResource($orderDetail->fresh()->load('product'));
@@ -88,6 +117,13 @@ class OrderDetailController extends Controller
     {
         DB::transaction(function () use ($orderDetail): void {
             $order = $orderDetail->order;
+
+            if ($order->status !== 'cancelled') {
+                Product::withTrashed()
+                    ->where('id', $orderDetail->product_id)
+                    ->increment('stock', $orderDetail->quantity);
+            }
+
             $orderDetail->delete();
             $this->recalculateOrderTotals($order);
         });

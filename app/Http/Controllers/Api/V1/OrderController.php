@@ -44,16 +44,56 @@ class OrderController extends Controller
         return OrderResource::collection($query->paginate($request->integer('per_page', 15)));
     }
 
+    /**
+     * Danh sách đơn hàng của chính khách hàng đang đăng nhập.
+     */
+    public function myOrders(Request $request): AnonymousResourceCollection
+    {
+        $customerId = $request->user()->customer?->id;
+
+        if ($customerId === null) {
+            return OrderResource::collection(collect());
+        }
+
+        $orders = Order::query()
+            ->with(['coupon', 'details'])
+            ->where('customer_id', $customerId)
+            ->latest('id')
+            ->paginate($request->integer('per_page', 15));
+
+        return OrderResource::collection($orders);
+    }
+
     public function store(StoreOrderRequest $request): JsonResponse
     {
         $validated = $request->validated();
 
         $order = DB::transaction(function () use ($validated): Order {
             $productIds = collect($validated['items'])->pluck('product_id')->unique()->all();
-            $products = Product::query()->whereIn('id', $productIds)->get()->keyBy('id');
+            $products = Product::query()
+                ->whereIn('id', $productIds)
+                ->lockForUpdate()
+                ->get()
+                ->keyBy('id');
 
             $subtotal = 0.0;
             $detailPayloads = [];
+            $requestedTotals = [];
+
+            foreach ($validated['items'] as $item) {
+                $pid = (int) $item['product_id'];
+                $requestedTotals[$pid] = ($requestedTotals[$pid] ?? 0) + (int) $item['quantity'];
+            }
+
+            foreach ($requestedTotals as $pid => $totalQty) {
+                /** @var Product $product */
+                $product = $products->get($pid);
+                if ($product->stock < $totalQty) {
+                    throw ValidationException::withMessages([
+                        'items' => ["Sản phẩm \"{$product->name}\" chỉ còn {$product->stock} đôi trong kho."],
+                    ]);
+                }
+            }
 
             foreach ($validated['items'] as $item) {
                 /** @var Product $product */
@@ -75,9 +115,9 @@ class OrderController extends Controller
 
             $coupon = null;
             if (! empty($validated['coupon_id'])) {
-                $coupon = Coupon::query()->find($validated['coupon_id']);
+                $coupon = Coupon::query()->lockForUpdate()->find($validated['coupon_id']);
             } elseif (! empty($validated['coupon_code'])) {
-                $coupon = Coupon::query()->where('code', strtoupper($validated['coupon_code']))->first();
+                $coupon = Coupon::query()->lockForUpdate()->where('code', strtoupper($validated['coupon_code']))->first();
             }
 
             $discount = 0.0;
@@ -90,6 +130,12 @@ class OrderController extends Controller
 
                 $discount = $coupon->calculateDiscount($subtotal);
                 $coupon->increment('used_count');
+            }
+
+            foreach ($requestedTotals as $pid => $totalQty) {
+                /** @var Product $product */
+                $product = $products->get($pid);
+                $product->decrement('stock', $totalQty);
             }
 
             $shippingFee = (float) ($validated['shipping_fee'] ?? 0);
@@ -131,20 +177,53 @@ class OrderController extends Controller
     {
         $validated = $request->validated();
 
-        if (array_key_exists('shipping_fee', $validated)) {
-            $shippingFee = (float) $validated['shipping_fee'];
-            $validated['total'] = max(0, (float) $order->subtotal - (float) $order->discount + $shippingFee);
-        }
+        DB::transaction(function () use ($order, $validated): void {
+            $wasCancelled = $order->status === 'cancelled';
+            $willCancel = ($validated['status'] ?? $order->status) === 'cancelled';
 
-        $order->update($validated);
+            if (array_key_exists('shipping_fee', $validated)) {
+                $shippingFee = (float) $validated['shipping_fee'];
+                $validated['total'] = max(0, (float) $order->subtotal - (float) $order->discount + $shippingFee);
+            }
+
+            if (! $wasCancelled && $willCancel) {
+                $this->restoreInventoryAndCoupon($order);
+            }
+
+            $order->update($validated);
+        });
 
         return new OrderResource($order->fresh()->load(['customer', 'coupon', 'details']));
     }
 
     public function destroy(Order $order): JsonResponse
     {
-        $order->delete();
+        DB::transaction(function () use ($order): void {
+            if ($order->status !== 'cancelled') {
+                $this->restoreInventoryAndCoupon($order);
+            }
+
+            $order->delete();
+        });
 
         return response()->json(['message' => 'Đã xóa đơn hàng.']);
+    }
+
+    private function restoreInventoryAndCoupon(Order $order): void
+    {
+        $order->loadMissing('details');
+
+        foreach ($order->details as $detail) {
+            Product::withTrashed()
+                ->where('id', $detail->product_id)
+                ->increment('stock', $detail->quantity);
+        }
+
+        if ($order->coupon_id !== null) {
+            Coupon::query()
+                ->where('id', $order->coupon_id)
+                ->where('used_count', '>', 0)
+                ->decrement('used_count');
+        }
     }
 }
