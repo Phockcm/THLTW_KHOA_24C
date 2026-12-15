@@ -16,13 +16,13 @@ class CategoryFactory extends Factory
      */
     public function definition(): array
     {
-        $name = fake()->unique()->words(2, true);
+        $name = 'Danh mục '.fake()->unique()->numberBetween(100, 9999);
 
         return [
             'parent_id' => null,
-            'name' => Str::title($name),
+            'name' => $name,
             'slug' => Str::slug($name),
-            'description' => fake()->sentence(),
+            'description' => 'Bộ sưu tập giày thể thao chính hãng đa dạng mẫu mã và kích cỡ.',
             'sort_order' => 0,
             'status' => true,
         ];

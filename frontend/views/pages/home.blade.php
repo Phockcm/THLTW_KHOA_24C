@@ -135,7 +135,7 @@
 										</div>
 
 										<div class="hero-plate__tag" aria-hidden="true">
-											<p class="hero-plate__tag-text">No. {{ str_pad((string) $slide->id, 3, '0', STR_PAD_LEFT) }}</p>
+											<p class="hero-plate__tag-text">Mẫu {{ str_pad((string) $slide->id, 3, '0', STR_PAD_LEFT) }}</p>
 										</div>
 
 										@if($slide->sale_price)

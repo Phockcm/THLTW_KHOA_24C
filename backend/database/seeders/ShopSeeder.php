@@ -41,9 +41,9 @@ class ShopSeeder extends Seeder
             ->recycle($brands)
             ->create();
 
-        Coupon::factory()->create(['code' => 'WELCOME50K', 'description' => 'Giảm 50.000đ cho đơn đầu tiên']);
-        Coupon::factory()->percent(10, 200000)->create(['code' => 'SALE10', 'min_order_amount' => 1000000]);
-        Coupon::factory()->expired()->create(['code' => 'BLACKFRIDAY']);
+        Coupon::factory()->create(['code' => 'WELCOME50K', 'description' => 'Giảm 50.000đ cho đơn hàng đầu tiên']);
+        Coupon::factory()->percent(10, 200000)->create(['code' => 'SALE10', 'description' => 'Giảm 10% (tối đa 200.000đ) cho đơn từ 1.000.000đ', 'min_order_amount' => 1000000]);
+        Coupon::factory()->expired()->create(['code' => 'BLACKFRIDAY', 'description' => 'Chương trình ưu đãi Black Friday (đã hết hạn)']);
 
         $customers = Customer::factory(10)->create();
         Customer::factory(3)->guest()->create();

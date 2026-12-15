@@ -18,7 +18,7 @@ class CouponFactory extends Factory
     {
         return [
             'code' => strtoupper(Str::random(8)),
-            'description' => fake()->sentence(),
+            'description' => 'Mã ưu đãi giảm giá trực tiếp khi thanh toán đơn hàng.',
             'type' => 'fixed',
             'value' => 50000,
             'min_order_amount' => 0,

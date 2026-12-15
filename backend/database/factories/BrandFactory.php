@@ -16,13 +16,13 @@ class BrandFactory extends Factory
      */
     public function definition(): array
     {
-        $name = fake()->unique()->company();
+        $name = 'Thương hiệu '.fake()->unique()->numberBetween(100, 9999);
 
         return [
             'name' => $name,
             'slug' => Str::slug($name),
-            'country' => fake()->country(),
-            'description' => fake()->sentence(),
+            'country' => fake()->randomElement(['Mỹ', 'Đức', 'Nhật Bản', 'Việt Nam', 'Anh']),
+            'description' => 'Thương hiệu giày thể thao chính hãng được ưa chuộng toàn cầu.',
             'status' => true,
         ];
     }
