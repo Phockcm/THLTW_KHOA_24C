@@ -1,0 +1,632 @@
+/*
+ * Sneaker Zone — Modern Athletic & Energetic Storefront Theme
+ * Overrides clinical pharmacy defaults with dynamic sport aesthetics (Light & Dark).
+ */
+
+:root {
+	--font-sans: 'Be Vietnam Pro', 'Archivo', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+	--font-display: 'Be Vietnam Pro', 'Archivo', system-ui, sans-serif;
+	--sz-radius-sm: 10px;
+	--sz-radius-md: 14px;
+	--sz-radius-lg: 20px;
+	--sz-radius-pill: 999px;
+	--sz-volt: #cdeb3f;
+	--sz-volt-hover: #d8f553;
+	--sz-emerald: #0c3b2a;
+	--sz-emerald-deep: #07261b;
+	--sz-shadow-sm: 0 4px 14px rgba(7, 38, 27, 0.06);
+	--sz-shadow-md: 0 14px 34px rgba(7, 38, 27, 0.12);
+	--sz-shadow-volt: 0 10px 26px rgba(205, 235, 63, 0.28);
+	--sz-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+	scroll-behavior: smooth;
+}
+
+body {
+	font-family: var(--font-sans);
+	transition: background-color 0.25s ease, color 0.25s ease;
+	-webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, .text-d2, .text-d3 {
+	font-family: var(--font-display);
+	font-weight: 800;
+	letter-spacing: -0.028em;
+}
+
+/* ── Glassmorphic Sticky Header ──────────────────────────────────────────── */
+.site-header {
+	transition: background-color 0.3s var(--sz-ease), box-shadow 0.3s var(--sz-ease), border-color 0.3s ease;
+}
+
+.site-header:not(.site-header--over-media),
+.site-header.is-scrolled {
+	background-color: rgba(255, 255, 255, 0.86);
+	backdrop-filter: blur(16px);
+	-webkit-backdrop-filter: blur(16px);
+	box-shadow: 0 6px 24px rgba(7, 38, 27, 0.06);
+}
+
+.logo__mark {
+	border-radius: 8px;
+	font-weight: 800;
+	letter-spacing: -0.03em;
+}
+
+.nav-link {
+	border-radius: var(--sz-radius-pill);
+	font-weight: 600;
+	transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s var(--sz-ease);
+}
+
+.nav-link:hover {
+	transform: translateY(-1px);
+}
+
+.sz-badge-count {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 21px;
+	height: 21px;
+	padding: 0 6px;
+	border-radius: var(--sz-radius-pill);
+	background: var(--sz-volt);
+	color: var(--sz-emerald-deep);
+	font-size: 0.72rem;
+	font-weight: 800;
+	margin-left: 0.35rem;
+	box-shadow: 0 2px 8px rgba(205, 235, 63, 0.4);
+}
+
+/* ── Athletic Buttons ────────────────────────────────────────────────────── */
+.button {
+	border-radius: var(--sz-radius-pill);
+	font-weight: 700;
+	letter-spacing: 0.01em;
+	transition: transform 0.22s var(--sz-ease), box-shadow 0.22s var(--sz-ease), background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.button:hover {
+	transform: translateY(-2px);
+}
+
+.button:active {
+	transform: translateY(0);
+}
+
+.button--primary {
+	background: linear-gradient(135deg, #104d36 0%, #072a1d 100%);
+	border-color: transparent;
+	box-shadow: 0 8px 20px rgba(7, 42, 29, 0.2);
+}
+
+.button--primary:hover {
+	box-shadow: 0 12px 26px rgba(7, 42, 29, 0.3);
+}
+
+.button--accent {
+	background: var(--sz-volt);
+	color: var(--sz-emerald-deep);
+	border-color: var(--sz-volt);
+	box-shadow: var(--sz-shadow-volt);
+}
+
+.button--accent:hover {
+	background: var(--sz-volt-hover);
+	box-shadow: 0 14px 32px rgba(205, 235, 63, 0.42);
+}
+
+.button--outline,
+.button--outline-light {
+	border-width: 1.5px;
+}
+
+/* ── Hero Carousel Athletic Polish ───────────────────────────────────────── */
+.hero {
+	background: radial-gradient(circle at 78% 28%, #16553e 0%, #092b1f 52%, #051610 100%);
+}
+
+.hero-plate {
+	border-radius: var(--sz-radius-lg);
+	overflow: hidden;
+	box-shadow: 0 28px 60px rgba(0, 0, 0, 0.42);
+}
+
+.hero-plate__image img {
+	transition: transform 0.7s var(--sz-ease);
+}
+
+.hero-plate:hover .hero-plate__image img {
+	transform: scale(1.05) rotate(-1.5deg);
+}
+
+.hero-plate__tag,
+.hero-plate__advice {
+	border-radius: var(--sz-radius-pill);
+	font-weight: 700;
+}
+
+.hero-spec__cell {
+	border-radius: 10px;
+	background: rgba(255, 255, 255, 0.04);
+	padding: 0.7rem 0.9rem;
+}
+
+.hero-rail__control {
+	border-radius: var(--sz-radius-pill);
+	transition: background-color 0.2s ease, transform 0.2s var(--sz-ease);
+}
+
+.hero-rail__control:hover {
+	transform: scale(1.08);
+}
+
+/* ── Energetic Product Cards ─────────────────────────────────────────────── */
+.product-card {
+	border-radius: var(--sz-radius-md);
+	overflow: hidden;
+	background: var(--color-surface);
+	border: 1px solid rgba(10, 15, 12, 0.08);
+	box-shadow: var(--sz-shadow-sm);
+	transition: transform 0.3s var(--sz-ease), box-shadow 0.3s var(--sz-ease), border-color 0.25s ease;
+}
+
+.product-card:hover {
+	transform: translateY(-6px);
+	box-shadow: var(--sz-shadow-md);
+	border-color: rgba(16, 77, 54, 0.35);
+}
+
+.product-card__plate {
+	padding: 0.75rem;
+}
+
+.product-card__plate .plate,
+.product-gallery .plate {
+	border-radius: var(--sz-radius-sm);
+	overflow: hidden;
+	background: radial-gradient(circle at 50% 42%, #ffffff 0%, #ecefe9 100%);
+}
+
+.product-card__image {
+	transition: transform 0.55s var(--sz-ease);
+}
+
+.product-card:hover .product-card__image {
+	transform: scale(1.07) rotate(-2deg);
+}
+
+.product-card__advice {
+	border-radius: var(--sz-radius-pill);
+	background: var(--sz-volt);
+	color: var(--sz-emerald-deep);
+	font-weight: 800;
+	font-size: 0.7rem;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	padding: 0.3rem 0.7rem;
+	box-shadow: 0 4px 12px rgba(7, 38, 27, 0.16);
+}
+
+.product-card__name {
+	font-weight: 700;
+	letter-spacing: -0.015em;
+}
+
+.product-card__price {
+	font-weight: 800;
+	color: var(--sz-emerald);
+}
+
+.product-card__add {
+	font-weight: 700;
+	letter-spacing: 0.03em;
+	text-transform: uppercase;
+	font-size: 0.78rem;
+	padding: 0.9rem 1rem;
+	transition: background-color 0.22s ease, color 0.22s ease;
+}
+
+.product-card__add:hover {
+	background: var(--sz-emerald);
+	color: var(--sz-volt);
+}
+
+/* ── Badges, Chips, Notices & Panels ─────────────────────────────────────── */
+.badge,
+.flag,
+.chip {
+	border-radius: var(--sz-radius-pill);
+	font-weight: 700;
+}
+
+.chip {
+	transition: transform 0.2s var(--sz-ease), background-color 0.2s ease, color 0.2s ease;
+}
+
+.chip:hover {
+	transform: translateY(-1px);
+	background-color: var(--sz-emerald);
+	color: var(--sz-volt);
+	border-color: var(--sz-emerald);
+}
+
+.notice {
+	border-radius: var(--sz-radius-md);
+	border-left: 4px solid var(--sz-volt);
+}
+
+.sz-panel,
+.filter-panel {
+	background: var(--color-surface);
+	border: 1px solid rgba(10, 15, 12, 0.09);
+	border-radius: var(--sz-radius-md);
+	padding: 1.65rem;
+	box-shadow: var(--sz-shadow-sm);
+	transition: transform 0.25s var(--sz-ease), box-shadow 0.25s var(--sz-ease), border-color 0.25s ease;
+}
+
+a.sz-panel:hover {
+	transform: translateY(-4px);
+	box-shadow: var(--sz-shadow-md);
+	border-color: var(--sz-emerald);
+}
+
+.filter-option {
+	border-radius: 8px;
+	transition: background-color 0.18s ease, color 0.18s ease, padding-left 0.18s ease;
+}
+
+.filter-option[aria-pressed="true"] {
+	background: var(--sz-emerald);
+	color: #fff;
+	font-weight: 700;
+	padding-left: 0.75rem;
+	padding-right: 0.75rem;
+}
+
+/* ── Flash Messages ──────────────────────────────────────────────────────── */
+.flash-banner {
+	margin-top: 1rem;
+	padding: 0.95rem 1.35rem;
+	border-radius: var(--sz-radius-sm);
+	font-size: 0.95rem;
+	font-weight: 600;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	box-shadow: var(--sz-shadow-sm);
+}
+
+.flash-banner--success {
+	background: #e6f6ee;
+	border: 1px solid #166549;
+	color: #0b3b29;
+}
+
+.flash-banner--error {
+	background: #fdecec;
+	border: 1px solid #c8321a;
+	color: #7a271a;
+}
+
+/* ── Grids, Forms, Size Picker & Tables ──────────────────────────────────── */
+.sz-grid {
+	display: grid;
+	gap: 1.5rem;
+}
+
+.sz-grid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.sz-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.sz-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+@media (max-width: 1024px) {
+	.sz-grid--4, .sz-grid--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+	.sz-grid--4, .sz-grid--3, .sz-grid--2 { grid-template-columns: 1fr; }
+}
+
+.sz-auth-wrap {
+	max-width: 480px;
+	margin: 3.5rem auto 5rem;
+}
+
+.sz-form-group {
+	margin-bottom: 1.15rem;
+}
+
+.sz-form-group label {
+	display: block;
+	font-weight: 600;
+	font-size: 0.88rem;
+	margin-bottom: 0.45rem;
+}
+
+.sz-input,
+.sz-select,
+.sz-textarea,
+.filter-search__input {
+	width: 100%;
+	padding: 0.72rem 0.95rem;
+	border: 1.5px solid rgba(10, 15, 12, 0.16);
+	border-radius: var(--sz-radius-sm);
+	font-family: inherit;
+	font-size: 0.95rem;
+	background: var(--color-surface);
+	color: var(--color-ink);
+	transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sz-input:focus,
+.sz-select:focus,
+.sz-textarea:focus,
+.filter-search__input:focus {
+	outline: none;
+	border-color: var(--sz-emerald);
+	box-shadow: 0 0 0 3px rgba(205, 235, 63, 0.35);
+}
+
+.sz-error {
+	color: #c8321a;
+	font-size: 0.84rem;
+	font-weight: 500;
+	margin-top: 0.3rem;
+}
+
+.sz-size-group {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.55rem;
+	margin: 0.75rem 0 1.35rem;
+}
+
+.sz-size-option input {
+	position: absolute;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.sz-size-option span {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 48px;
+	height: 44px;
+	padding: 0 0.8rem;
+	border: 1.5px solid rgba(10, 15, 12, 0.18);
+	border-radius: var(--sz-radius-sm);
+	cursor: pointer;
+	font-weight: 700;
+	font-size: 0.92rem;
+	transition: all 0.2s var(--sz-ease);
+}
+
+.sz-size-option span:hover {
+	border-color: var(--sz-emerald);
+	transform: translateY(-2px);
+}
+
+.sz-size-option input:checked + span {
+	background: var(--sz-emerald);
+	border-color: var(--sz-emerald);
+	color: var(--sz-volt);
+	box-shadow: 0 6px 14px rgba(12, 59, 42, 0.24);
+}
+
+.sz-table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.sz-table th {
+	font-size: 0.76rem;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	color: var(--color-ink-3);
+}
+
+.sz-table th,
+.sz-table td {
+	padding: 0.95rem 0.8rem;
+	border-bottom: 1px solid var(--color-line);
+	text-align: left;
+	vertical-align: middle;
+}
+
+.sz-table tbody tr {
+	transition: background-color 0.15s ease;
+}
+
+.sz-table tbody tr:hover {
+	background-color: rgba(12, 59, 42, 0.03);
+}
+
+.sz-social-grid {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 0.65rem;
+	margin-top: 0.85rem;
+}
+
+.sz-pagination {
+	margin-top: 2.25rem;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	gap: 0.6rem;
+	flex-wrap: wrap;
+}
+
+/* ── Theme Toggle Button & Dark Mode (Sáng / Tối) ────────────────────────── */
+.sz-theme-toggle {
+	cursor: pointer;
+	white-space: nowrap;
+}
+
+.sz-icon-sun {
+	display: none;
+}
+
+[data-theme="dark"] .sz-icon-sun {
+	display: inline-block;
+}
+
+[data-theme="dark"] .sz-icon-moon {
+	display: none;
+}
+
+[data-theme="dark"] {
+	color-scheme: dark;
+	--color-canvas: #0b110f;
+	--color-canvas-2: #111b17;
+	--color-surface: #14211c;
+	--color-line: #23362e;
+	--color-rule: #23362e;
+	--color-ink: #f0f4f1;
+	--color-ink-2: #c9d4cd;
+	--color-ink-3: #92a39a;
+	--color-ink-4: #6a7d73;
+	--color-ink-5: #3f5249;
+	--color-signal-tint: #173026;
+	--color-accent-tint: #233015;
+	--ink-08: rgb(240 244 241 / 0.08);
+	--ink-10: rgb(240 244 241 / 0.1);
+	--ink-12: rgb(240 244 241 / 0.12);
+	--ink-15: rgb(240 244 241 / 0.15);
+	--ink-20: rgb(240 244 241 / 0.2);
+	--ink-25: rgb(240 244 241 / 0.25);
+	--ink-70: rgb(240 244 241 / 0.7);
+	--sz-shadow-sm: 0 6px 18px rgba(0, 0, 0, 0.28);
+	--sz-shadow-md: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+
+[data-theme="dark"] body {
+	background-color: var(--color-canvas);
+	color: var(--color-ink);
+}
+
+[data-theme="dark"] .site-header:not(.site-header--over-media),
+[data-theme="dark"] .site-header.is-scrolled {
+	background-color: rgba(11, 17, 15, 0.86);
+	border-color: var(--color-line);
+	color: var(--color-ink);
+}
+
+[data-theme="dark"] .mega-panel,
+[data-theme="dark"] .overlay__panel {
+	background-color: #101916;
+	border-color: var(--color-line);
+	color: var(--color-ink);
+}
+
+[data-theme="dark"] .sz-panel,
+[data-theme="dark"] .filter-panel,
+[data-theme="dark"] .product-card {
+	background-color: var(--color-surface);
+	border-color: var(--color-line);
+	color: var(--color-ink);
+}
+
+[data-theme="dark"] .product-card:hover,
+[data-theme="dark"] a.sz-panel:hover {
+	border-color: rgba(205, 235, 63, 0.45);
+}
+
+[data-theme="dark"] .product-card__plate .plate,
+[data-theme="dark"] .product-gallery .plate {
+	background: radial-gradient(circle at 50% 42%, #22352d 0%, #111c18 100%);
+}
+
+[data-theme="dark"] .sz-input,
+[data-theme="dark"] .sz-select,
+[data-theme="dark"] .sz-textarea,
+[data-theme="dark"] .filter-search__input {
+	background-color: #0d1613;
+	border-color: #2a4037;
+	color: var(--color-ink);
+}
+
+[data-theme="dark"] .sz-table tbody tr:hover {
+	background-color: rgba(205, 235, 63, 0.04);
+}
+
+[data-theme="dark"] .product-card__price,
+[data-theme="dark"] .product-buy__price {
+	color: var(--sz-volt);
+}
+
+[data-theme="dark"] .sz-size-option span {
+	border-color: #2c443a;
+	color: var(--color-ink);
+}
+
+[data-theme="dark"] .sz-size-option input:checked + span {
+	background: var(--sz-volt);
+	border-color: var(--sz-volt);
+	color: var(--sz-emerald-deep);
+}
+
+[data-theme="dark"] .flash-banner--success {
+	background: #122c21;
+	border-color: #2d6b52;
+	color: #d6f5e6;
+}
+
+[data-theme="dark"] .flash-banner--error {
+	background: #2f1514;
+	border-color: #8f2d24;
+	color: #ffd8d4;
+}
+
+[data-theme="dark"] .notice {
+	background-color: #13221c;
+	border-color: var(--color-line);
+	border-left-color: var(--sz-volt);
+}
+
+[data-theme="dark"] .button--outline {
+	color: var(--color-ink);
+	border-color: #365246;
+}
+
+[data-theme="dark"] .button--primary {
+	background: var(--sz-volt);
+	border-color: var(--sz-volt);
+	color: var(--sz-emerald-deep);
+	box-shadow: var(--sz-shadow-volt);
+}
+
+[data-theme="dark"] .filter-option[aria-pressed="true"] {
+	background: var(--sz-volt);
+	color: var(--sz-emerald-deep);
+}
+
+[data-theme="dark"] .product-card__add {
+	background-color: #192e25;
+	color: #eef2ee;
+	border-top-color: var(--color-line);
+}
+
+[data-theme="dark"] .product-card__add:hover {
+	background-color: var(--sz-volt);
+	color: var(--sz-emerald-deep);
+}
+
+@media print {
+	.site-header, .site-footer, .no-print, .flash-banner {
+		display: none !important;
+	}
+	.page__main {
+		padding-top: 0 !important;
+	}
+	.sz-panel {
+		box-shadow: none !important;
+		border: none !important;
+	}
+}

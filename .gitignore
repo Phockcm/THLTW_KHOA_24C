@@ -1,5 +1,6 @@
 *.log
 .DS_Store
+Thumbs.db
 .env
 .env.backup
 .env.production
@@ -14,14 +15,27 @@
 /.zed
 /auth.json
 /node_modules
-/public/build
-/public/fonts-manifest.dev.json
-/public/hot
-/public/storage
-/storage/*.key
-/storage/pail
 /vendor
 _ide_helper.php
 Homestead.json
 Homestead.yaml
-Thumbs.db
+
+# Backend Laravel ignores
+/backend/.env
+/backend/.env.backup
+/backend/.env.production
+/backend/.phpunit.result.cache
+/backend/.phpunit.cache
+/backend/vendor
+/backend/node_modules
+/backend/public/build
+/backend/public/hot
+/backend/public/storage
+/backend/public/assets/frontend
+/backend/storage/*.key
+/backend/storage/pail
+/backend/storage/logs/*.log
+
+# Frontend ignores
+/frontend/node_modules
+/frontend/dist

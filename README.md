@@ -2,7 +2,63 @@
 
 Website bán giày thể thao xây dựng bằng **Laravel 13**, sử dụng **MySQL**, tích hợp đăng nhập mạng xã hội với **Laravel Socialite** và xác thực API bằng **Laravel Sanctum**.
 
-## 1. Yêu cầu môi trường
+## 1. Cấu trúc hệ thống (System Tree)
+
+Dự án được tách rõ thành **2 thư mục chính ở ngoài cùng (`backend/` và `frontend/`)**, bên trong giữ đúng cây hệ thống chuẩn:
+
+```text
+thuchanhweb/
+├── backend/                            # [BACKEND] Hệ thống Laravel 13 (API v1, Admin, POS, MySQL)
+│   ├── app/
+│   │   ├── Models/                     # 9 Eloquent Models (User, Category, Brand, Product, Coupon, Customer, Comment, Order, OrderDetail)
+│   │   ├── Services/
+│   │   │   └── OrderService.php        # Đặt hàng, khóa & trừ tồn kho, áp coupon, hoàn kho khi hủy đơn
+│   │   ├── Providers/
+│   │   │   └── AppServiceProvider.php  # View composer chia sẻ danh mục, hãng, số lượng giỏ hàng
+│   │   └── Http/
+│   │       ├── Middleware/
+│   │       │   └── EnsureUserHasRole.php
+│   │       ├── Controllers/
+│   │       │   ├── Api/V1/             # REST API v1 (Auth + CRUD 9 bảng + get theo slug/code)
+│   │       │   ├── Admin/              # Quản trị /admin & POS /admin/pos (Dashboard, Pos, Product, Order, Catalog, Customer, Comment, User)
+│   │       │   └── Shop/               # Storefront controllers (Home, Shop, Cart, Checkout, Auth, Socialite)
+│   │       ├── Requests/Api/V1/
+│   │       └── Resources/Api/V1/
+│   ├── config/
+│   │   └── view.php                    # Nạp thêm đường dẫn view từ ../frontend/views
+│   ├── database/
+│   │   ├── migrations/                 # 9 bảng chính + SoftDeletes + color/custom_design + Sanctum
+│   │   ├── factories/
+│   │   └── seeders/                    # DatabaseSeeder & ShopSeeder
+│   ├── public/
+│   │   └── assets/admin/admin.css      # CSS độc lập cho trang quản trị /admin
+│   ├── resources/views/
+│   │   ├── layouts/admin.blade.php     # Layout quản trị riêng biệt
+│   │   └── admin/                      # Views quản trị & POS (dashboard, pos, products, orders, catalog, customers, comments, users)
+│   ├── routes/
+│   │   ├── api.php                     # Toàn bộ REST API /api/v1/...
+│   │   └── web.php                     # Storefront + Admin Panel + POS
+│   ├── tests/Feature/                  # 38 PHPUnit Feature Tests
+│   ├── artisan
+│   └── composer.json
+├── frontend/                           # [FRONTEND] Toàn bộ tầng giao diện cửa hàng khách hàng
+│   ├── views/
+│   │   ├── layouts/app.blade.php       # Layout cửa hàng (header kính mờ, mega-menu, tìm kiếm, nút Sáng/Tối, footer)
+│   │   ├── partials/product-card.blade.php
+│   │   └── pages/                      # home, shop, product (chọn size/màu/custom), cart, checkout (QR), order-success (in bill), auth/, account, contact
+│   ├── assets/
+│   │   ├── css/                        # Modular CSS + sneaker-theme.css (thể thao năng động + Dark Mode)
+│   │   ├── js/                         # Header, overlays, slider, toasts
+│   │   ├── fonts/
+│   │   └── images/                     # hero-store.jpg, sneaker-1/2.jpg, vietcombank-qr.jpg
+│   ├── resources/                      # Nguồn CSS/JS Vite
+│   ├── package.json
+│   └── vite.config.js
+├── .gitignore
+└── README.md
+```
+
+## 2. Yêu cầu môi trường
 
 - PHP >= 8.3 (khuyến nghị XAMPP PHP 8.5, bật các extension: `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `curl`, `zip`, `intl`)
 - Composer 2.x
@@ -14,8 +70,13 @@ Website bán giày thể thao xây dựng bằng **Laravel 13**, sử dụng **M
 ### Bước 1: Clone dự án và cài thư viện
 ```bash
 git clone https://github.com/Phockcm/ThucHanhWeb.git
-cd ThucHanhWeb
+cd ThucHanhWeb/backend
 composer install
+php artisan storage:link
+```
+*(Trên Windows, liên kết thư mục assets của `frontend/` vào `backend/public/assets/frontend`:)*
+```powershell
+New-Item -ItemType Junction -Path "public\assets\frontend" -Target (Resolve-Path "..\frontend\assets").Path
 ```
 
 ### Bước 2: Cấu hình file `.env`

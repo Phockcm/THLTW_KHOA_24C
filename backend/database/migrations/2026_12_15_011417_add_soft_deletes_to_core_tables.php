@@ -1,0 +1,35 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * @var array<int, string>
+     */
+    private array $tables = ['categories', 'brands', 'coupons', 'customers', 'comments', 'users'];
+
+    public function up(): void
+    {
+        foreach ($this->tables as $tableName) {
+            if (! Schema::hasColumn($tableName, 'deleted_at')) {
+                Schema::table($tableName, function (Blueprint $table): void {
+                    $table->softDeletes();
+                });
+            }
+        }
+    }
+
+    public function down(): void
+    {
+        foreach ($this->tables as $tableName) {
+            if (Schema::hasColumn($tableName, 'deleted_at')) {
+                Schema::table($tableName, function (Blueprint $table): void {
+                    $table->dropSoftDeletes();
+                });
+            }
+        }
+    }
+};
