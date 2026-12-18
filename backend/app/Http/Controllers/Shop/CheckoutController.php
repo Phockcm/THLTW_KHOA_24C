@@ -52,7 +52,7 @@ class CheckoutController extends Controller
             'city' => ['nullable', 'string', 'max:100'],
             'note' => ['nullable', 'string', 'max:1000'],
             'coupon_code' => ['nullable', 'string', 'max:50'],
-            'payment_method' => ['required', Rule::in(['cod', 'bank_transfer', 'vnpay', 'momo'])],
+            'payment_method' => ['required', Rule::in(config('services.storefront_bank_qr') ? ['cod', 'bank_transfer'] : ['cod'])],
         ]);
 
         $order = DB::transaction(function () use ($request, $validated, $cart): Order {
@@ -79,9 +79,6 @@ class CheckoutController extends Controller
                 ]);
             }
 
-            $cartSubtotal = collect($cart)->sum(fn (array $item) => $item['price'] * $item['quantity']);
-            $shippingFee = $cartSubtotal >= 1500000 ? 0.0 : 30000.0;
-
             $items = collect($cart)->map(fn (array $item) => [
                 'product_id' => (int) $item['product_id'],
                 'size' => $item['size'] ?? null,
@@ -97,7 +94,7 @@ class CheckoutController extends Controller
                     'shipping_phone' => $validated['shipping_phone'],
                     'shipping_address' => trim($validated['shipping_address'].(! empty($validated['city']) ? ', '.$validated['city'] : '')),
                     'note' => $validated['note'] ?? null,
-                    'shipping_fee' => $shippingFee,
+                    'storefront' => true,
                     'payment_method' => $validated['payment_method'],
                 ],
                 items: $items,

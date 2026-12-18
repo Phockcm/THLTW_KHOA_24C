@@ -17,10 +17,8 @@
 			'Xanh navy' => '#1b3556',
 			'Kem' => '#e8dfd1',
 		];
-		$availableColors = array_values(array_unique(array_filter(array_merge(
-			[$product->color],
-			['Đen', 'Trắng', 'Xanh rêu', 'Xám', 'Đỏ']
-		))));
+		$availableColors = array_values(array_filter(array_map('trim', explode(',', (string) $product->color))));
+		$availableColors = $availableColors ?: ['Tiêu chuẩn'];
 	@endphp
 
 	<div class="shell product-page">
@@ -50,6 +48,11 @@
 						data-gallery-main
 					/>
 				</div>
+				@if(! $product->thumbnail)
+					<p class="data" style="margin-top: .75rem; text-align: center;">Ảnh minh họa · Chưa có ảnh riêng của sản phẩm</p>
+				@elseif(str_starts_with($product->thumbnail, 'assets/frontend/images/products/'))
+					<p class="data" style="margin-top: .75rem; text-align: center;">Ảnh tham khảo · Màu sắc và chi tiết có thể khác theo phiên bản.</p>
+				@endif
 			</div>
 
 			<div class="product-buy">
@@ -138,7 +141,7 @@
 							<input id="custom_text" type="text" name="custom_text" maxlength="12" class="sz-input" placeholder="VD: KHOA 07" />
 						</div>
 						<p class="data" id="custom-preview" style="margin:0.75rem 0 0; font-size:0.84rem;">
-							Cấu hình đã chọn: <strong>Size {{ $sizes[0] ?? '40' }} · Màu {{ $availableColors[0] ?? 'Đen' }}</strong>
+							Cấu hình đã chọn: <strong>Size {{ $sizes[0] ?? 'Chưa có size' }} · Màu {{ $availableColors[0] ?? 'Đen' }}</strong>
 						</p>
 					</div>
 
@@ -147,8 +150,8 @@
 							<input type="number" name="quantity" value="1" min="1" max="{{ max(1, min(20, $product->stock)) }}" class="sz-input" style="width:82px; text-align:center;" aria-label="Số lượng" />
 						</div>
 
-						<button type="submit" class="button button--primary button--lg product-buy__add" @disabled($product->stock <= 0)>
-							<span class="button__label">{{ $product->stock > 0 ? 'Thêm vào giỏ hàng' : 'Tạm hết hàng' }}</span>
+						<button type="submit" class="button button--primary button--lg product-buy__add" @disabled($product->stock <= 0 || ! $sizes)>
+							<span class="button__label">{{ $product->stock > 0 && $sizes ? 'Thêm vào giỏ hàng' : 'Tạm hết hàng' }}</span>
 						</button>
 					</div>
 				</form>
@@ -251,7 +254,7 @@ document.addEventListener('DOMContentLoaded', function () {
 	var preview = document.getElementById('custom-preview');
 	if (!form || !preview) return;
 	function updatePreview() {
-		var size = (form.querySelector('input[name="size"]:checked') || {}).value || '40';
+		var size = (form.querySelector('input[name="size"]:checked') || {}).value || 'Chưa có size';
 		var color = (form.querySelector('input[name="color"]:checked') || {}).value || 'Tiêu chuẩn';
 		var laces = form.querySelector('#custom_laces').value;
 		var insole = form.querySelector('#custom_insole').value;

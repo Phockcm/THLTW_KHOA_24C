@@ -1,0 +1,8 @@
+{
+  "name": "sneaker-zone",
+  "private": true,
+  "scripts": {
+    "dev": "node dev.mjs",
+    "test": "node dev.mjs --test"
+  }
+}

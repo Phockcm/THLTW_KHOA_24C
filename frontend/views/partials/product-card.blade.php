@@ -27,7 +27,7 @@
 
 		<div class="product-card__body">
 			<h3 class="product-card__name">{{ $product->name }}</h3>
-			<p class="data product-card__ingredient">{{ $product->category?->name ?? 'Giày thể thao' }}</p>
+			<p class="data product-card__ingredient">{{ $product->category?->name ?? 'Giày thể thao' }}{{ $product->thumbnail ? '' : ' · Ảnh minh họa' }}</p>
 			<p class="data product-card__specification">
 				{{ $product->color ?? 'Tiêu chuẩn' }} · {{ $product->gender ? ucfirst($product->gender) : 'Unisex' }} · Kho {{ $product->stock }}
 			</p>
@@ -43,13 +43,9 @@
 		</div>
 	</a>
 
-	<form action="{{ route('cart.add') }}" method="POST" style="margin:0;">
-		@csrf
-		<input type="hidden" name="product_id" value="{{ $product->id }}" />
-		<input type="hidden" name="size" value="40" />
-		<input type="hidden" name="quantity" value="1" />
-		<button type="submit" class="product-card__add" style="width:100%;">
-			Thêm vào giỏ
-		</button>
-	</form>
+	@if($product->stock > 0 && $product->availableSizes())
+		<a href="{{ route('shop.show', $product->slug) }}#product-config-form" class="product-card__add">Chọn size</a>
+	@else
+		<span class="product-card__add" aria-disabled="true">Tạm hết hàng</span>
+	@endif
 </article>

@@ -27,7 +27,7 @@
 				@endif
 			</div>
 
-			@if($order->payment_method === 'bank_transfer')
+			@if(config('services.storefront_bank_qr') && $order->payment_method === 'bank_transfer' && $order->payment_status === 'unpaid' && $order->status !== 'cancelled')
 				<div style="margin-bottom:1.5rem; padding:1.25rem; border-radius:12px; border:1.5px solid #166549; background:var(--color-signal-tint, #e6f6ee); display:flex; gap:1.25rem; align-items:center; flex-wrap:wrap;">
 					<img src="{{ asset('assets/frontend/images/vietcombank-qr.jpg') }}" alt="Mã QR chuyển khoản ngân hàng" style="width:160px; border-radius:10px; box-shadow:0 6px 16px rgba(0,0,0,0.12);" />
 					<div style="flex:1; min-width:220px;">

@@ -51,6 +51,9 @@ class OrderService
             foreach ($items as $item) {
                 /** @var Product $product */
                 $product = $products->get($item['product_id']);
+                if (! $product->status || (isset($item['size']) && ! in_array($item['size'], $product->availableSizes(), true))) {
+                    throw ValidationException::withMessages(['items' => 'Sản phẩm hoặc size đã chọn không còn được bán.']);
+                }
                 $price = $product->finalPrice();
                 $quantity = (int) $item['quantity'];
                 $lineTotal = $price * $quantity;
@@ -97,7 +100,9 @@ class OrderService
                 $product->decrement('stock', $totalQty);
             }
 
-            $shippingFee = (float) ($orderData['shipping_fee'] ?? 0);
+            $shippingFee = ($orderData['storefront'] ?? false)
+                ? ($subtotal >= 1500000 ? 0.0 : 30000.0)
+                : (float) ($orderData['shipping_fee'] ?? 0);
             $total = max(0, $subtotal - $discount + $shippingFee);
 
             $order = Order::create([

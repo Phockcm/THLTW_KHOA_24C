@@ -61,6 +61,12 @@ class Product extends Model
         return $this->hasMany(OrderDetail::class);
     }
 
+    /** @return list<string> */
+    public function availableSizes(): array
+    {
+        return array_values(array_unique(array_filter(array_map('trim', explode(',', (string) $this->size)))));
+    }
+
     /**
      * Giá bán thực tế (ưu tiên giá khuyến mãi nếu có).
      */

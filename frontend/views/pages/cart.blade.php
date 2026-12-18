@@ -25,7 +25,7 @@
 			</div>
 		@else
 			<div class="sz-panel" style="overflow-x:auto; margin-bottom:2rem;">
-				<table class="sz-table">
+				<table class="sz-table cart-lines">
 					<thead>
 						<tr>
 							<th>Sản phẩm</th>
@@ -59,7 +59,7 @@
 									<form action="{{ route('cart.update', $key) }}" method="POST" style="display:flex; gap:0.4rem; align-items:center;">
 										@csrf
 										@method('PATCH')
-										<input type="number" name="quantity" value="{{ $item['quantity'] }}" min="1" max="20" class="sz-input" style="width:74px; padding:0.4rem 0.6rem;" />
+										<input type="number" aria-label="Số lượng" name="quantity" value="{{ $item['quantity'] }}" min="1" max="20" class="sz-input" style="width:74px; padding:0.4rem 0.6rem;" />
 										<button type="submit" class="button button--outline button--md" style="padding:0.45rem 0.75rem;">Lưu</button>
 									</form>
 								</td>
@@ -80,7 +80,7 @@
 			<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1.5rem;">
 				<a href="{{ route('shop.index') }}" class="link-rule">← Tiếp tục chọn sản phẩm</a>
 
-				<div class="sz-panel" style="min-width:320px;">
+				<div class="sz-panel" style="width:min(100%, 340px);">
 					<div style="display:flex; justify-content:space-between; margin-bottom:0.65rem;">
 						<span>Tạm tính:</span>
 						<strong>{{ number_format((float) $subtotal, 0, ',', '.') }}đ</strong>

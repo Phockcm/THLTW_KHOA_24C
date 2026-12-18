@@ -36,6 +36,39 @@ class ShopFrontendTest extends TestCase
         $this->get(route('register'))->assertOk();
     }
 
+    public function test_cart_rejects_unavailable_sizes_and_hidden_products(): void
+    {
+        $product = Product::factory()->create(['size' => '38, 39', 'stock' => 30]);
+        $this->post(route('cart.add'), ['product_id' => $product->id, 'size' => '40'])
+            ->assertSessionHasErrors(['size' => 'Size đã chọn không có trong danh sách của sản phẩm.'])
+            ->assertSessionMissing('cart');
+
+        $product->update(['status' => false]);
+        $this->get(route('shop.show', $product->slug))->assertNotFound();
+        $this->post(route('cart.add'), ['product_id' => $product->id, 'size' => '39'])
+            ->assertNotFound()->assertSessionMissing('cart');
+    }
+
+    public function test_repeated_additions_cannot_exceed_the_per_item_limit(): void
+    {
+        $product = Product::factory()->create(['size' => '38, 39', 'stock' => 30]);
+        $item = ['product_id' => $product->id, 'size' => '39'];
+        $this->post(route('cart.add'), $item + ['quantity' => 20])->assertSessionHasNoErrors();
+        $this->post(route('cart.add'), $item)->assertSessionHasErrors('quantity');
+        $this->assertSame(20, collect(session('cart'))->sum('quantity'));
+    }
+
+    public function test_checkout_shows_only_configured_payment_methods(): void
+    {
+        $product = Product::factory()->create(['size' => '41', 'stock' => 2]);
+        $this->post(route('cart.add'), ['product_id' => $product->id, 'size' => '41']);
+        config(['services.storefront_bank_qr' => false]);
+        $this->get(route('checkout.index'))->assertOk()->assertDontSee('bank_transfer')->assertDontSee('vnpay')->assertDontSee('momo');
+        $this->post(route('checkout.store'), ['payment_method' => 'bank_transfer'])->assertSessionHasErrors('payment_method');
+        config(['services.storefront_bank_qr' => true]);
+        $this->get(route('checkout.index'))->assertOk()->assertSee('bank_transfer')->assertDontSee('vietcombank-qr.jpg');
+    }
+
     public function test_cart_and_checkout_with_coupon_flow(): void
     {
         $product = Product::factory()->create(['price' => 1000000, 'sale_price' => null]);

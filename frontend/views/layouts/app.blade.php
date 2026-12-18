@@ -189,16 +189,16 @@
 			</div>
 
 			<main class="page__main" id="main">
-				@if(session('success') || session('error'))
+				@if(session('success') || session('error') || $errors->any())
 					<div class="shell" style="@if(!empty($fullBleed)) position:relative; z-index:5; margin-top:5rem; @endif">
 						@if(session('success'))
 							<div class="flash-banner flash-banner--success" role="status">
 								<span>{{ session('success') }}</span>
 							</div>
 						@endif
-						@if(session('error'))
+						@if(session('error') || $errors->any())
 							<div class="flash-banner flash-banner--error" role="alert">
-								<span>{{ session('error') }}</span>
+								<span>{{ session('error') ?? $errors->first() }}</span>
 							</div>
 						@endif
 					</div>

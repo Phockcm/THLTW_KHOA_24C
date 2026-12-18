@@ -64,6 +64,7 @@ class ShopController extends Controller
 
     public function show(Product $product): View
     {
+        abort_unless($product->status, 404);
         $product->increment('views');
         $product->load(['category', 'brand']);
 
@@ -83,15 +84,11 @@ class ShopController extends Controller
             ->take(4)
             ->get();
 
-        $sizes = $product->size
-            ? array_values(array_filter(array_map('trim', explode(',', $product->size))))
-            : ['39', '40', '41', '42'];
-
         return view('pages.product', [
             'product' => $product,
             'comments' => $comments,
             'relatedProducts' => $relatedProducts,
-            'sizes' => $sizes,
+            'sizes' => $product->availableSizes(),
         ]);
     }
 

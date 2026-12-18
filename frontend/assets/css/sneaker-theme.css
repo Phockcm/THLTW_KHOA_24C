@@ -10,8 +10,8 @@
 	--sz-radius-md: 14px;
 	--sz-radius-lg: 20px;
 	--sz-radius-pill: 999px;
-	--sz-volt: #cdeb3f;
-	--sz-volt-hover: #d8f553;
+	--sz-volt: #bfdfad;
+	--sz-volt-hover: #d2edc5;
 	--sz-emerald: #0c3b2a;
 	--sz-emerald-deep: #07261b;
 	--sz-shadow-sm: 0 4px 14px rgba(7, 38, 27, 0.06);
@@ -629,4 +629,41 @@ a.sz-panel:hover {
 		box-shadow: none !important;
 		border: none !important;
 	}
+}
+
+.hero .hero-slide__title { font-size: clamp(2rem, 4vw, 4.25rem); line-height: 1.1; text-wrap: balance; }
+.hero .hero-plate__tag { left: .85rem; bottom: .85rem; }
+.hero .hero-plate__advice { display: none; }
+.hero .hero-spec__value { font-size: .93rem; }
+.product-card__add { display: flex; justify-content: center; width: 100%; text-decoration: none; }
+.product-card__add[aria-disabled] { opacity: .65; cursor: default; }
+#product-config-form { scroll-margin-top: 6rem; }
+@media (max-width: 63.99rem) {
+  .hero .hero-plate { max-width: min(66vw, 18rem); }
+  .hero .hero-slide__grid { row-gap: 1.4rem; }
+  .hero .hero-slide__detail { display: flex; flex-direction: column; }
+  .hero .hero-slide__title { font-size: clamp(1.65rem, 6.7vw, 2.3rem); margin-top: .6rem; }
+  .hero .hero-slide__actions { margin-top: 1rem; align-items: center; gap: .8rem; }
+  .hero .hero-slide__price-value { font-size: 1.45rem; }
+  .hero .hero-spec { order: 2; margin-top: 1.4rem; }
+  .hero .hero-slide__summary { display: none; }
+  .hero .button-row { gap: .5rem; flex-wrap: wrap; }
+  .hero .button-row .button { font-size: .8rem; padding-inline: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .hero * { animation: none !important; transition: none !important; }
+}
+
+@media (max-width: 680px) {
+  .sz-table.cart-lines { display: block; min-width: 0; }
+  .cart-lines thead { position: absolute; clip-path: inset(100%); width: 1px; overflow: hidden; }
+  .cart-lines tbody { display: block; width: 100%; }
+  .cart-lines tr { display: grid; grid-template-columns: 1fr auto; gap: .55rem; padding-block: .8rem; }
+  .cart-lines tr + tr { border-top: 1px solid var(--color-rule); }
+  .cart-lines tr td { padding: 0; border: 0; white-space: normal; align-self: center; }
+  .cart-lines td:nth-child(-n+3), .cart-lines td:nth-child(5) { grid-column: 1 / -1; }
+  .cart-lines td:nth-child(3)::before { content: 'Đơn giá · '; }
+  .cart-lines td:nth-child(5)::before { content: 'Thành tiền · '; }
+  .cart-lines td:last-child { grid-column: 2; grid-row: 4; }
 }

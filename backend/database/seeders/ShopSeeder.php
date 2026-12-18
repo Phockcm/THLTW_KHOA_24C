@@ -20,7 +20,7 @@ class ShopSeeder extends Seeder
     public function run(): void
     {
         $categories = collect([
-            'Giày chạy bộ', 'Giày bóng rổ', 'Giày bóng đá', 'Sneaker lifestyle', 'Giày tennis', 'Dép & sandal',
+            'Giày chạy bộ', 'Giày bóng rổ', 'Giày bóng đá', 'Sneaker lifestyle', 'Giày tennis', 'Dép & sandal', 'Giày tập gym',
         ])->map(fn (string $name, int $index) => Category::create([
             'name' => $name,
             'slug' => Str::slug($name),
@@ -36,10 +36,18 @@ class ShopSeeder extends Seeder
             'country' => $brand[1],
         ]));
 
-        $products = Product::factory(40)
-            ->recycle($categories)
-            ->recycle($brands)
-            ->create();
+        $catalog = json_decode(file_get_contents(database_path('seeders/products.json')), true, flags: JSON_THROW_ON_ERROR);
+        $categoryIds = $categories->pluck('id', 'slug');
+        $brandIds = $brands->pluck('id', 'slug');
+
+        foreach ($catalog as &$item) {
+            $item['category_id'] = $categoryIds[$item['category']];
+            $item['brand_id'] = $brandIds[$item['brand']];
+            unset($item['category'], $item['brand']);
+        }
+        unset($item);
+
+        $products = Product::factory()->forEachSequence(...$catalog)->create();
 
         Coupon::factory()->create(['code' => 'WELCOME50K', 'description' => 'Giảm 50.000đ cho đơn hàng đầu tiên']);
         Coupon::factory()->percent(10, 200000)->create(['code' => 'SALE10', 'description' => 'Giảm 10% (tối đa 200.000đ) cho đơn từ 1.000.000đ', 'min_order_amount' => 1000000]);

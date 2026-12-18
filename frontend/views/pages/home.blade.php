@@ -19,7 +19,7 @@
 			class="hero"
 			data-surface="dark"
 			data-hero-carousel
-			data-interval="7000"
+			data-interval="11000"
 			aria-roledescription="carousel"
 			aria-label="Sản phẩm nổi bật"
 		>
@@ -99,19 +99,10 @@
 										</div>
 
 										<div class="button-row">
-											<form action="{{ route('cart.add') }}" method="POST" style="margin:0;">
-												@csrf
-												<input type="hidden" name="product_id" value="{{ $slide->id }}" />
-												<input type="hidden" name="size" value="40" />
-												<input type="hidden" name="quantity" value="1" />
-												<button type="submit" class="button button--accent button--md">
-													<span class="button__label">Thêm vào giỏ</span>
-												</button>
-											</form>
-
-											<a href="{{ route('shop.show', $slide->slug) }}" class="button button--outline-light button--md">
-												Xem chi tiết
+											<a href="{{ route('shop.show', $slide->slug) }}#product-config-form" class="button button--accent button--md">
+												{{ $slide->stock > 0 ? 'Chọn size' : 'Xem chi tiết' }}
 											</a>
+											<a href="{{ route('shop.index') }}" class="button button--outline-light button--md">Xem bộ sưu tập</a>
 										</div>
 									</div>
 								</div>
@@ -135,7 +126,7 @@
 										</div>
 
 										<div class="hero-plate__tag" aria-hidden="true">
-											<p class="hero-plate__tag-text">Mẫu {{ str_pad((string) $slide->id, 3, '0', STR_PAD_LEFT) }}</p>
+											<p class="hero-plate__tag-text">{{ $slide->thumbnail ? $slide->sku : 'Ảnh minh họa' }}</p>
 										</div>
 
 										@if($slide->sale_price)
@@ -209,7 +200,7 @@
 				<h2 class="text-d3 section-heading__title">Tuyển chọn giày thể thao mới nhất</h2>
 			</div>
 			<p class="section-heading__aside">
-				Chính hãng 100% từ Nike, Adidas, Puma, New Balance, Converse, Asics, Vans và Biti's — giao nhanh toàn quốc, đổi size miễn phí trong 7 ngày.
+				{{ $brands->pluck('name')->join(', ') }}
 			</p>
 		</div>
 
@@ -222,7 +213,7 @@
 			@forelse($featuredProducts as $product)
 				@include('partials.product-card', ['product' => $product])
 			@empty
-				<p>Chưa có sản phẩm nào. Hãy chạy <code>php artisan migrate:fresh --seed</code> để nạp dữ liệu mẫu.</p>
+				<p>Hiện chưa có sản phẩm nào được mở bán.</p>
 			@endforelse
 		</div>
 

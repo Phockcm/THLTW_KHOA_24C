@@ -51,9 +51,9 @@
 						<label for="payment_method">Phương thức thanh toán</label>
 						<select id="payment_method" name="payment_method" class="sz-select" style="padding:0.55rem 0.8rem;">
 							<option value="cod" @selected(old('payment_method') === 'cod')>Thanh toán khi nhận hàng (COD)</option>
-							<option value="bank_transfer" @selected(old('payment_method') === 'bank_transfer')>Chuyển khoản ngân hàng (QR)</option>
-							<option value="vnpay" @selected(old('payment_method') === 'vnpay')>VNPay</option>
-							<option value="momo" @selected(old('payment_method') === 'momo')>Ví MoMo</option>
+							@if(config('services.storefront_bank_qr'))
+								<option value="bank_transfer" @selected(old('payment_method') === 'bank_transfer')>Chuyển khoản sau khi xác nhận đơn</option>
+							@endif
 						</select>
 					</div>
 					<div class="sz-form-group" style="margin-bottom:0.75rem;">
@@ -92,14 +92,7 @@
 					@endforeach
 				</div>
 
-				<div id="bank-qr-box" style="display:none; margin-bottom:0.9rem; padding:0.75rem; border-radius:10px; border:1.5px solid #166549; background:var(--color-signal-tint, #e6f6ee); align-items:center; gap:0.85rem;">
-					<img src="{{ asset('assets/frontend/images/vietcombank-qr.jpg') }}" alt="Mã QR chuyển khoản ngân hàng" style="width:115px; height:115px; object-fit:contain; border-radius:8px; background:#fff;" />
-					<div style="font-size:0.83rem; line-height:1.45;">
-						<p class="label" style="margin:0 0 0.25rem;">QUÉT MÃ QR CHUYỂN KHOẢN</p>
-						<div>Số tiền: <strong>{{ number_format((float) ($subtotal + $shippingFee), 0, ',', '.') }}đ</strong></div>
-						<div class="data" style="font-size:0.78rem;">Nội dung: SĐT đặt hàng hoặc mã đơn sau khi xác nhận.</div>
-					</div>
-				</div>
+
 
 				<div style="display:flex; justify-content:space-between; margin-bottom:0.35rem; font-size:0.92rem;">
 					<span>Tạm tính</span>
@@ -117,18 +110,3 @@
 		</div>
 	</div>
 @endsection
-
-@push('scripts')
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-	var sel = document.getElementById('payment_method');
-	var box = document.getElementById('bank-qr-box');
-	if (!sel || !box) return;
-	function toggleQr() {
-		box.style.display = sel.value === 'bank_transfer' ? 'flex' : 'none';
-	}
-	toggleQr();
-	sel.addEventListener('change', toggleQr);
-});
-</script>
-@endpush

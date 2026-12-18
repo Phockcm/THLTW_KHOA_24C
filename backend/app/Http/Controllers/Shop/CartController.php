@@ -25,7 +25,7 @@ class CartController extends Controller
     {
         $validated = $request->validate([
             'product_id' => ['required', 'integer', 'exists:products,id'],
-            'size' => ['nullable', 'string', 'max:20'],
+            'size' => ['required', 'string', 'max:20'],
             'color' => ['nullable', 'string', 'max:60'],
             'custom_laces' => ['nullable', 'string', 'max:50'],
             'custom_insole' => ['nullable', 'string', 'max:50'],
@@ -34,7 +34,11 @@ class CartController extends Controller
         ]);
 
         $product = Product::query()->findOrFail($validated['product_id']);
-        $size = $validated['size'] ?? '40';
+        abort_unless($product->status, 404);
+        $size = $validated['size'];
+        if (! in_array($size, $product->availableSizes(), true)) {
+            return back()->withErrors(['size' => 'Size đã chọn không có trong danh sách của sản phẩm.']);
+        }
         $color = $validated['color'] ?? ($product->color ?? 'Tiêu chuẩn');
         $quantity = (int) ($validated['quantity'] ?? 1);
 
@@ -56,6 +60,10 @@ class CartController extends Controller
         $existingQtyForProduct = collect($cart)
             ->where('product_id', $product->id)
             ->sum('quantity');
+
+        if (($cart[$key]['quantity'] ?? 0) + $quantity > 20) {
+            return back()->withErrors(['quantity' => 'Mỗi lựa chọn chỉ được đặt tối đa 20 đôi.']);
+        }
 
         if ($product->stock < ($existingQtyForProduct + $quantity)) {
             return back()->with('error', "Sản phẩm \"{$product->name}\" chỉ còn {$product->stock} đôi trong kho.");
@@ -98,7 +106,11 @@ class CartController extends Controller
                 ->where('product_id', $cart[$key]['product_id'])
                 ->sum('quantity');
 
-            if ($product !== null && $product->stock < ($otherSizesQty + (int) $validated['quantity'])) {
+            if (! $product?->status || ! in_array($cart[$key]['size'], $product->availableSizes(), true)) {
+                return back()->with('error', 'Lựa chọn này đã ngừng bán. Hãy xóa khỏi giỏ hàng.');
+            }
+
+            if ($product->stock < ($otherSizesQty + (int) $validated['quantity'])) {
                 return back()->with('error', "Sản phẩm \"{$product->name}\" chỉ còn {$product->stock} đôi trong kho.");
             }
 
